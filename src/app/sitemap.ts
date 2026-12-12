@@ -1,3 +1,4 @@
+import {slugsFor,type Slugs} from "@/lib/localized-slugs";
 import type { MetadataRoute } from "next";
 
 import { htmlLang, locales } from "@/i18n/config";
@@ -64,7 +65,7 @@ async function latestIn(collection: "services" | "doctors" | "equipment" | "faq"
 }
 
 /** A global's `updatedAt`. Globals never 404, but an unsaved one is empty. */
-async function latestGlobal(slug: "clinic-info" | "seo"): Promise<Date | null> {
+async function latestGlobal(slug: "clinic-info" | "seo" | "website"): Promise<Date | null> {
   const payload = await cms();
   const doc = (await payload.findGlobal({ slug, depth: 0 })) as { updatedAt?: unknown };
   return doc?.updatedAt ? new Date(String(doc.updatedAt)) : null;
@@ -88,7 +89,7 @@ function newest(...dates: (Date | null)[]): Date {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   /* Built per request rather than at module load — a new document must
      appear here without a rebuild. */
-  const [posts, doctors, landingPages, services, doctorsAt, equipment, faq, cases, clinic, seo] =
+  const [posts, doctors, landingPages, services, doctorsAt, equipment, faq, cases, clinic, seo,website] =
     await Promise.all([
       getPostIndex(),
       getDoctorIndex(),
@@ -103,7 +104,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
          the page does. */
       getCasesUpdatedAt(),
       latestGlobal("clinic-info"),
-      latestGlobal("seo"),
+      latestGlobal("seo"),latestGlobal("website"),
     ]);
 
   const newestPost = newest(...posts.map((post) => new Date(post.updatedAt)));
@@ -140,8 +141,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/contact",
   ];
 
-  const alternatesFor = (path: string) =>
-    Object.fromEntries(locales.map((l) => [htmlLang[l], `${site.url}/${l}${path}`]));
+  const alternatesFor = (path: string,slugs?:Slugs) =>
+    Object.fromEntries(locales.map((l) => [htmlLang[l], `${site.url}/${l}${path}${slugs?.[l]??""}`]));
 
   /**
    * One path, three locales.
@@ -149,11 +150,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
    * The home page outranks its children, and Georgian outranks the
    * translations — it is the locale the clinic actually serves.
    */
-  const entriesFor = (path: string, lastModified: Date | undefined, basePriority: number) => {
-    const languages = alternatesFor(path);
+  const entriesFor = (path: string, lastModified: Date | undefined, basePriority: number,slugs?:Slugs) => {
+    const languages = alternatesFor(path,slugs);
     return locales.map((locale) => ({
-      url: `${site.url}/${locale}${path}`,
-      lastModified,
+      url: `${site.url}/${locale}${path}${slugs?.[locale]??""}`,
+      lastModified: lastModified ? newest(lastModified,website):lastModified,
       changeFrequency: "monthly" as const,
       /**
        * Rounded, because `0.8 * 0.8` is `0.6400000000000001` in binary
@@ -173,13 +174,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     /* Documents with a URL of their own carry their own date. */
     ...posts.flatMap((post) =>
-      entriesFor(`/news/${post.slug}`, newest(new Date(post.updatedAt)), 0.8),
+      entriesFor("/news/",newest(new Date(post.updatedAt)),0.8,post.slugs),
     ),
     ...doctors.flatMap((doctor) =>
-      entriesFor(`/about/${doctor.slug}`, newest(new Date(doctor.updatedAt)), 0.7),
+      entriesFor("/about/",newest(new Date(doctor.updatedAt)),0.7,doctor.slugs),
     ),
     ...landingPages.flatMap((campaign) =>
-      entriesFor(`/${campaign.slug}`, newest(new Date(campaign.updatedAt)), 0.7),
+      entriesFor("/",newest(new Date(campaign.updatedAt)),0.7,slugsFor(campaign)),
     ),
   ];
 }

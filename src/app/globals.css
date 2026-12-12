@@ -1247,36 +1247,27 @@
 }
 
 /* ====================================================================
-   Trust band photograph (home page).
-
-   A slow vertical drift tied to the band's own passage through the
-   viewport. Scroll-driven CSS rather than a scroll listener: the browser
-   runs it on the compositor and it needs no JavaScript at all. Where
-   `animation-timeline` is unsupported, or motion is reduced, the picture
-   simply sits still — there is nothing to fall back *to*.
-
-   Scaled 1.12 so the drift never exposes an edge.
-   ==================================================================== */
-@layer components {
-  @keyframes visit-drift {
-    from {
-      transform: translate3d(0, -4.5%, 0) scale(1.12);
-    }
-    to {
-      transform: translate3d(0, 4.5%, 0) scale(1.12);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .visit-photo {
-        animation: visit-drift linear both;
-        animation-timeline: view();
-        animation-range: cover;
-      }
-    }
-  }
+   Frame controls match the CMS device previews. The image owns its crop:
+   no scroll-dependent extra zoom can clip the facade lettering. */
+[data-frame] {
+  --frame: var(--crop-mobile);
+  --magnification: var(--zoom-mobile);
+  object-position: var(--frame);
+  transform-origin: var(--frame);
+  scale: var(--magnification);
 }
+@media (min-width:768px) {
+  [data-frame] { --frame:var(--crop-tablet);--magnification:var(--zoom-tablet); }
+}
+@media (min-width:1024px) {
+  [data-frame] { --frame:var(--crop-desktop);--magnification:var(--zoom-desktop); }
+}
+.facade-box {
+ height:clamp(min(240px,75vw),62vw,416px);
+ overflow:hidden;
+}
+@media (min-width:640px) { .facade-box {height:clamp(240px,52vw,416px);} }
+@media (min-width:1024px) { .facade-box {height:min(75vw,max(25vw,clamp(512px,74svh,832px)));} }
 
 /* ====================================================================
    Technology section (home page) — the precision rail.

@@ -1,4 +1,6 @@
 "use client";
+import {createContext,useContext} from "react";
+import {decodeSlug,type Slugs} from "@/lib/localized-slugs";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,6 +17,9 @@ import { ChevronDown, Globe } from "@/components/ui/icons";
 function persistLocale(locale: Locale) {
   document.cookie = `tcd-locale=${locale}; path=/; max-age=31536000; samesite=lax`;
 }
+
+export const TranslationPaths=createContext<Record<string,Slugs>>({});
+export const PathProvider=TranslationPaths.Provider;
 
 type Props = {
   current: Locale;
@@ -37,6 +42,8 @@ export default function LanguageSwitcher({
   onDark = false,
 }: Props) {
   const pathname = usePathname() || `/${current}`;
+  const map=useContext(TranslationPaths);
+  const linkTo=(lang:Locale)=>map[decodeSlug(pathname)]?.[lang]||withLocale(pathname,lang);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -66,7 +73,7 @@ export default function LanguageSwitcher({
             return (
               <Link
                 key={locale}
-                href={withLocale(pathname, locale)}
+                href={linkTo(locale)}
                 onClick={() => persistLocale(locale)}
                 hrefLang={locale}
                 aria-current={active ? "true" : undefined}
@@ -116,7 +123,7 @@ export default function LanguageSwitcher({
             <Link
               key={locale}
               role="menuitem"
-              href={withLocale(pathname, locale)}
+              href={linkTo(locale)}
               hrefLang={locale}
               onClick={() => {
                 persistLocale(locale);

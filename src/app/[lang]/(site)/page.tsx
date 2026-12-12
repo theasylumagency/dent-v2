@@ -15,26 +15,25 @@ import Technology from "@/components/home/Technology";
 import Faq from "@/components/home/Faq";
 import FinalBookingCta from "@/components/home/FinalBookingCta";
 import { isRouteReady } from "@/lib/routes";
-import { media } from "@/lib/site";
+import {getWebsite} from "@/lib/website";
 
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
 
   const locale = lang as Locale;
-  const dict = await getDictionary(locale);
+  const [dict,website] = await Promise.all([getDictionary(locale),getWebsite(locale)]);
 
   /* The poster is the homepage's LCP, but no longer a locale-layout concern:
      campaign pages and inner routes must not pay for homepage hero media. */
-  preload(media.heroPoster, {
+  preload(website.hero.poster.src, {
     as: "image",
-    type: "image/webp",
     fetchPriority: "high",
   });
 
   return (
     <>
-      <Hero dict={dict} lang={locale} />
+      <Hero assets={website.hero} dict={dict} lang={locale} />
       <Clinic dict={dict} lang={locale} />
       <QualityCertification dict={dict} lang={locale} />
       <Services dict={dict} lang={locale} />

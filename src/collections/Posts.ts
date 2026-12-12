@@ -1,3 +1,5 @@
+import {photoOptions} from "./fields/photos";
+import {urlFields,checkURLs} from "./fields/slugs";
 import type { CollectionConfig } from "payload";
 
 import { canManageContent, isClinicAdministrator } from "../access/roles";
@@ -5,11 +7,9 @@ import { canManageContent, isClinicAdministrator } from "../access/roles";
 import { groups, posts as t } from "@/admin/labels";
 import { autoSlug } from "./hooks/auto-slug";
 import { seoBlock } from "./fields/seo";
-import { afterChangeRevalidate, afterDeleteRevalidate } from "./hooks/revalidate";
+import { afterChangeRevalidatePublicPages, afterDeleteRevalidatePublicPages } from "./hooks/revalidate";
 import { auditCollection, auditCollectionDelete } from "@/lib/audit/logger";
 
-/** Every route a post appears on. The list page shows all of them. */
-const postPaths = (doc: Record<string, unknown>) => ["/news", `/news/${doc.slug as string}`];
 
 export const Posts: CollectionConfig = {
     slug: "posts",
@@ -40,9 +40,10 @@ export const Posts: CollectionConfig = {
     },
 
     hooks: {
+        beforeChange: [checkURLs],
         beforeValidate: [autoSlug({ collection: "posts", source: "title" })],
-        afterChange: [auditCollection(), afterChangeRevalidate(postPaths)],
-        afterDelete: [auditCollectionDelete(), afterDeleteRevalidate(postPaths)],
+        afterChange: [auditCollection(), afterChangeRevalidatePublicPages],
+        afterDelete: [auditCollectionDelete(), afterDeleteRevalidatePublicPages],
     },
 
     fields: [
@@ -53,6 +54,7 @@ export const Posts: CollectionConfig = {
             localized: true,
             required: true,
         },
+        ...urlFields(),
         {
             name: "slug",
             type: "text",
@@ -60,9 +62,7 @@ export const Posts: CollectionConfig = {
             required: true,
             unique: true,
             index: true,
-            /* Not localized on purpose: one URL per post across all three
-               languages keeps `hreflang` simple and stops the same article
-               competing with itself. */
+
             admin: {
                 position: "sidebar",
                 description: t.slugHelp,
@@ -97,6 +97,7 @@ export const Posts: CollectionConfig = {
             relationTo: "media",
             required: true,
         },
+        photoOptions("cover", "cover", "გარეკანის ენა და კადრირება"),
         {
             name: "excerpt",
             type: "textarea",

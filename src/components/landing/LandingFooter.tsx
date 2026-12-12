@@ -11,14 +11,14 @@ import { PrivacySettingsButton } from "@/components/analytics/AnalyticsProvider"
 export default function LandingFooter({
   clinic,
   lang,
-  slug,
+  slugs,
   languageLabel,
   privacySettingsLabel,
   rightsLabel,
 }: {
   clinic: Clinic;
   lang: Locale;
-  slug: string;
+  slugs: Record<Locale,string>;
   languageLabel: string;
   privacySettingsLabel: string;
   rightsLabel: string;
@@ -47,7 +47,7 @@ export default function LandingFooter({
               {locales.map((locale) => (
                 <li key={locale}>
                   <Link
-                    href={campaignPath(locale, slug)}
+                    href={campaignPath(locale, slugs[locale])}
                     hrefLang={htmlLang[locale]}
                     aria-current={locale === lang ? "page" : undefined}
                     className={`inline-flex rounded-full border px-3 py-1.5 text-xs transition-colors ${

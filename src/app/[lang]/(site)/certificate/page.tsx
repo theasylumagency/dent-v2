@@ -9,16 +9,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { homeHref, route } from "@/lib/routes";
 import { site } from "@/lib/site";
 
-const certificate = {
-  standard: "EN ISO 9001:2015",
-  issuer: "TÜV AUSTRIA GMBH",
-  number: "10001250017210",
-  issuedOn: "2026-02-20",
-  validUntil: "2029-02-19",
-  pdf: "/documents/total-charm-dent-iso-9001-certificate.pdf",
-  preview: "/images/certificates/total-charm-dent-iso-9001-certificate.webp",
-  verification: "https://www.tuv.at/certcheck",
-};
+import {getWebsite} from "@/lib/website";
 
 const standardUrl = "https://www.iso.org/standard/9001";
 
@@ -57,7 +48,7 @@ export default async function CertificatePage({ params }: Props) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
 
-  const dict = await getDictionary(lang);
+  const [dict,{certificate}] = await Promise.all([getDictionary(lang),getWebsite(lang)]);
   const { lead, page } = dict.qualityCertification;
   const dateFormat = new Intl.DateTimeFormat(htmlLang[lang], { dateStyle: "long", timeZone: "UTC" });
   const details = [

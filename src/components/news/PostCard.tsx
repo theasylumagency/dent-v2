@@ -25,7 +25,7 @@ export default function PostCard({
       <article className="group card relative flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-accent-400 hover:shadow-lift">
         <div className="relative aspect-[16/10] overflow-hidden bg-ivory-300">
           <Image
-            src={post.cover}
+            src={post.cover} data-frame="" style={post.framing}
             alt={post.coverAlt}
             fill
             sizes="(min-width: 1024px) 32vw, 100vw"

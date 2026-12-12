@@ -50,7 +50,7 @@ export default async function Team({ dict, lang }: { dict: Dictionary; lang: Loc
                   <figure>
                     <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-ivory-300 shadow-soft transition-shadow duration-500 group-hover:shadow-lift">
                       <Image
-                        src={member.photo}
+                        src={member.photo} data-frame="" style={member.framing}
                         /* Name plus role: "ნინო ბულუაშვილი" alone tells an
                            image search nothing about what the page is for. */
                         alt={member.photoAlt}

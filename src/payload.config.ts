@@ -1,3 +1,5 @@
+import {Website} from "./globals/Website";
+import {Videos,Certificates} from "./collections/SiteFiles";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import {
     BoldFeature,
@@ -168,6 +170,8 @@ export default buildConfig({
         Equipment,
         Faq,
         Media,
+        Videos,
+        Certificates,
 
         /* მარკეტინგი */
         LandingPages,
@@ -182,7 +186,7 @@ export default buildConfig({
     /* Settings rather than content — one document each, no list view.
        ClinicInfo joins the content group and Seo the marketing one; only the
        last two are actually administrator territory. */
-    globals: [ClinicInfo, Seo, BookingSettings, AnalyticsSettings],
+    globals: [Website, ClinicInfo, Seo, BookingSettings, AnalyticsSettings],
 
     /**
      * The toolbar is trimmed to exactly what `toBlocks` in `lib/cms.ts`

@@ -1,3 +1,4 @@
+import {seoCounter} from "@/collections/fields/seo-counter";
 import type { Field } from "payload";
 
 import { posts as postLabels, seoShared as t } from "@/admin/labels";
@@ -48,16 +49,14 @@ export const seoBlock = (): Field => ({
             type: "text",
             label: postLabels.metaTitle,
             localized: true,
-            maxLength: 65,
-            admin: { description: postLabels.metaTitleHelp },
+            admin: { components:seoCounter(65), description: postLabels.metaTitleHelp },
         },
         {
             name: "metaDescription",
             type: "textarea",
             label: postLabels.metaDescription,
             localized: true,
-            maxLength: 175,
-            admin: { description: postLabels.metaDescriptionHelp },
+            admin: { components:seoCounter(175), description: postLabels.metaDescriptionHelp },
         },
         focusKeyword(),
     ],

@@ -71,3 +71,16 @@ test("current clinical role takes precedence over the older profile import", () 
   const { patch } = planDoctor(source, { role: "ექიმი ჰიგიენისტი" } as Doctor, "ru");
   assert.equal(patch.role, "Стоматолог-терапевт, гигиенист");
 });
+
+test("Buluashvili’s live aligner spelling matches the reviewed translation, preserving custom text", () => {
+  const source = JSON.parse(JSON.stringify(fixture(4)).replaceAll("ალაინერ", "ელაინერ")) as Doctor;
+  assert.match(JSON.stringify(source.bio), /ელაინერ/);
+  for (const locale of locales) {
+    const { patch, review } = planDoctor(source, { name: "Edited name" } as Doctor, locale);
+    assert.deepEqual(review, []);
+    assert.equal(patch.name, undefined);
+    assert.ok(patch.bio);
+    assert.doesNotMatch(JSON.stringify(patch.bio), georgian);
+    assert.equal(planDoctor(source, { ...source, ...patch }, locale).patch.bio, undefined);
+  }
+});

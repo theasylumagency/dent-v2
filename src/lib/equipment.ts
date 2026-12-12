@@ -1,3 +1,4 @@
+import {frameStyles} from "./photo-frame";
 import type { Locale } from "@/i18n/config";
 import { cms, mediaAlt, mediaUrl, toBlocks, toStrings } from "./cms";
 import type { Block } from "./news-shared";
@@ -28,7 +29,8 @@ export type Device = {
   group: DeviceGroupSlug;
   name: string;
   manufacturer: Manufacturer;
-  photo: string;
+  photo:string;
+  framing:import("react").CSSProperties;
   photoAlt: string;
   photoPending: boolean;
   photoFit: DevicePhotoFit;
@@ -52,6 +54,8 @@ type EquipmentDoc = {
   manufacturerName: string;
   manufacturerUrl: string;
   photo?: unknown;
+  photoLocal?:unknown;
+  photoCrop?:unknown;
   photoPending?: boolean;
   summary: string;
   body?: unknown;
@@ -107,17 +111,18 @@ async function findDevices(lang: Locale): Promise<Device[]> {
   });
 
   return (result.docs as unknown as EquipmentDoc[]).map((doc) => {
-    const photoOverride = localPhotoOverrides[doc.slug];
+    const photoOverride = doc.photoLocal ? undefined : localPhotoOverrides[doc.slug];
 
     return {
       slug: doc.slug,
       group: doc.group,
       name: doc.name,
       manufacturer: { name: doc.manufacturerName, url: doc.manufacturerUrl },
-      photo: photoOverride?.src ?? mediaUrl(doc.photo),
-      photoAlt: mediaAlt(doc.photo, `${doc.name} — ${doc.manufacturerName}`),
-      photoPending: photoOverride ? false : Boolean(doc.photoPending),
-      photoFit: photoOverride?.fit ?? "contain",
+      photo: photoOverride?.src ?? mediaUrl(doc.photoLocal ?? doc.photo),
+      photoAlt: mediaAlt(doc.photoLocal ?? doc.photo, `${doc.name} — ${doc.manufacturerName}`),
+      framing:frameStyles(doc.photoCrop),
+      photoPending: photoOverride||doc.photoLocal ? false : Boolean(doc.photoPending),
+      photoFit: doc.photoCrop || doc.photoLocal ? "cover":photoOverride?.fit ?? "contain",
       summary: doc.summary,
       body: toBlocks(doc.body, lang),
       highlights: toStrings(doc.highlights),

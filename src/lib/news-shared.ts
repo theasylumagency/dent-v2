@@ -31,6 +31,10 @@ export type Post = {
   category: PostCategory;
   publishedAt: string;
   cover: string;
+  framing:import("react").CSSProperties;
+  slugs:import("./localized-slugs").Slugs;
+  slugHistory?:unknown;
+  sharedSlug:string;
   coverAlt: string;
   href: string;
   title: string;

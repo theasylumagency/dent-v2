@@ -1,3 +1,4 @@
+import {photoOptions} from "./fields/photos";
 import type { CollectionConfig } from "payload";
 
 import { canManageContent, isClinicAdministrator } from "../access/roles";
@@ -177,6 +178,8 @@ export const Cases: CollectionConfig = {
             },
           ],
         },
+        photoOptions("beforeImage", "landscape", "მკურნალობამდე • ენა და კადრირება"),
+        photoOptions("afterImage", "landscape", "მკურნალობის შემდეგ • ენა და კადრირება"),
       ],
     },
 

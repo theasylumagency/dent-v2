@@ -1,4 +1,5 @@
 "use client";
+import type {HeroAssets} from "@/lib/website";
 
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 
@@ -28,12 +29,8 @@ type NavigatorWithConnection = Navigator & {
  * After window load and an idle turn, we choose one crop and assign exactly
  * one URL to that same element. The native poster remains in place until the
  * browser has a frame to show, so there is no blank handoff.
- *
- * There is no codec probe any more — `site.heroVideo` ships a single H.264
- * MP4 per crop, and the note there explains why the WebM alternative stopped
- * earning its keep.
  */
-export default function HeroMedia({ dict }: { dict: Dictionary }) {
+export default function HeroMedia({ dict,assets }: { dict: Dictionary;assets:HeroAssets }) {
   const [videoSource, setVideoSource] = useState<VideoSource | null>(null);
   const [playing, setPlaying] = useState(true);
   const activeSourceRef = useRef<string | null>(null);
@@ -48,13 +45,13 @@ export default function HeroMedia({ dict }: { dict: Dictionary }) {
     let activationScheduled = false;
     let cancelScheduledActivation: (() => void) | undefined;
 
-    const videoIsAllowed = () => motion.matches && connection?.saveData !== true;
+    const videoIsAllowed = () => !assets.still && motion.matches && connection?.saveData !== true;
 
     const sourceForCurrentViewport = (): VideoSource => {
       const orientation: Orientation = wide.matches ? "wide" : "tall";
       return {
         orientation,
-        src: media.heroVideo[orientation][document.createElement("video").canPlayType("video/webm") ? "webm" : "mp4"],
+        src: assets[orientation] || media.heroVideo[orientation][document.createElement("video").canPlayType("video/webm") ? "webm" : "mp4"],
       };
     };
 
@@ -139,7 +136,7 @@ export default function HeroMedia({ dict }: { dict: Dictionary }) {
       connection?.removeEventListener("change", handlePreferenceChange);
       cancelScheduledActivation?.();
     };
-  }, []);
+  }, [assets]);
 
   const toggle = () => {
     const node = videoRef.current;
@@ -164,7 +161,7 @@ export default function HeroMedia({ dict }: { dict: Dictionary }) {
       <video
         ref={videoRef}
         src={videoSource?.src}
-        poster={media.heroPoster}
+        data-slot="poster" poster={assets.poster.src} data-frame={videoSource?undefined:""} style={assets.poster.style}
         className="absolute inset-0 h-full w-full object-cover"
         autoPlay
         muted

@@ -272,11 +272,22 @@ test("duplicate doctor slugs and ambiguous canonical media fail without choosing
   assert.equal(f.writes.length, 0);
 });
 
-test("schema limits and Osadze's content allowlist are checked before any write", async (t) => {
+test("long search metadata is editable", async (t) => {
   const f = await fixture(t);
-  const overLimit = { ...doctors[0], data: { ...doctors[0].data, metaTitle: "x".repeat(66) } };
+  const metaTitle = "x".repeat(66);
+  const metaDescription = "y".repeat(176);
+  const result = await f.run(true, [{ ...doctors[0], data: { ...doctors[0].data, metaTitle, metaDescription } }]);
+  assert.notEqual(result[0].status, "ERROR");
+  const doc = f.stored.find(({slug})=>slug===doctors[0].slug);
+  assert.equal(doc?.metaTitle,metaTitle);
+  assert.equal(doc?.metaDescription,metaDescription);
+});
+
+test("empty text and Osadze's content allowlist are checked before any write", async (t) => {
+  const f = await fixture(t);
+  const blank = { ...doctors[0], data: { ...doctors[0].data, name: " " } };
   const unauthorized = { slug: "nino-osadze", data: { name: "Do not use this CV name" } };
-  const result = await f.run(true, [overLimit, unauthorized]);
+  const result = await f.run(true, [blank, unauthorized]);
   assert.ok(result.every(({ status }) => status === "ERROR"));
   assert.equal(f.writes.length, 0);
 });

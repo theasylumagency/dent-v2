@@ -1,3 +1,4 @@
+import {frameStyles} from "./photo-frame";
 import type { Locale } from "@/i18n/config";
 import { cms, mediaAlt, mediaUrl, toBlocks } from "./cms";
 import type { Block } from "./rich-text";
@@ -25,8 +26,8 @@ export type Case = {
   summary: string;
   duration: string;
   doctorName: string;
-  before: { src: string; alt: string };
-  after: { src: string; alt: string };
+  before: { src: string; alt: string; framing: import("react").CSSProperties };
+  after: { src: string; alt: string; framing: import("react").CSSProperties };
   details: Block[];
   updatedAt: string;
 };
@@ -39,7 +40,11 @@ type CaseDoc = {
   duration?: string | null;
   doctor?: unknown;
   beforeImage?: unknown;
+  beforeImageLocal?:unknown;
+  beforeImageCrop?:unknown;
   afterImage?: unknown;
+  afterImageLocal?:unknown;
+  afterImageCrop?:unknown;
   details?: unknown;
   updatedAt?: string;
 };
@@ -53,8 +58,8 @@ function doctorName(value: unknown): string {
 }
 
 function toCase(doc: CaseDoc, lang: Locale): Case | null {
-  const before = mediaUrl(doc.beforeImage);
-  const after = mediaUrl(doc.afterImage);
+  const before = mediaUrl(doc.beforeImageLocal ?? doc.beforeImage);
+  const after = mediaUrl(doc.afterImageLocal ?? doc.afterImage);
   /* Both uploads are `required`, so a case missing one has had its media
      deleted out from under it. Half a before/after is not a smaller version
      of the section — it is a claim with its evidence removed. */
@@ -73,8 +78,8 @@ function toCase(doc: CaseDoc, lang: Locale): Case | null {
     /* The title is the alt fallback rather than a generic "before photo":
        a screen reader user gets told which treatment it belongs to, and the
        editor can still write something better on the upload itself. */
-    before: { src: before, alt: mediaAlt(doc.beforeImage, doc.title) },
-    after: { src: after, alt: mediaAlt(doc.afterImage, doc.title) },
+    before: { src: before,framing:frameStyles(doc.beforeImageCrop), alt: mediaAlt(doc.beforeImageLocal ?? doc.beforeImage, doc.title) },
+    after: { src: after,framing:frameStyles(doc.afterImageCrop), alt: mediaAlt(doc.afterImageLocal ?? doc.afterImage, doc.title) },
     details: toBlocks(doc.details, lang),
     updatedAt: doc.updatedAt ?? "",
   };

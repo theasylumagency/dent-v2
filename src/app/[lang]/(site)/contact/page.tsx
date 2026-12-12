@@ -1,3 +1,4 @@
+import {getWebsite} from "@/lib/website";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -13,7 +14,7 @@ import TrackedDirectionsLink from "@/components/contact/TrackedDirectionsLink";
 import Breadcrumbs from "@/components/services/Breadcrumbs";
 import { ArrowUpRight, Clock, Mail, Phone, Pin } from "@/components/ui/icons";
 
-const exteriorImage = "/images/contact/exterior.webp";
+
 
 export async function generateMetadata({
   params,
@@ -23,6 +24,7 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const dict = await getDictionary(lang);
+  const {contact}=await getWebsite(lang);
   const copy = dict.contact.page;
   const meta = await getSeo("contact", lang, {
     title: copy.metaTitle,
@@ -46,7 +48,7 @@ export async function generateMetadata({
       description: meta.description,
       locale: htmlLang[lang].replace("-", "_"),
       url: `/${lang}/contact`,
-      images: [{ url: exteriorImage, width: 922, height: 1152, alt: copy.exteriorAlt }],
+      images: [{ url: contact.src, alt: copy.exteriorAlt }],
     },
   };
 }
@@ -57,6 +59,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
 
   const locale = lang as Locale;
   const dict = await getDictionary(locale);
+  const {contact}=await getWebsite(locale);
   const copy = dict.contact.page;
   const clinic = await getClinic(locale, dict.contact);
 
@@ -119,7 +122,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             <div className="lg:col-span-6">
               <figure className="relative mx-auto aspect-[4/5] max-w-[34rem] overflow-hidden rounded-[1.75rem] bg-ivory-300 shadow-lift lg:ml-auto">
                 <Image
-                  src={exteriorImage}
+                  src={contact.src} data-slot="contactPhoto" data-frame="" style={contact.style}
                   alt={copy.exteriorAlt}
                   fill
                   preload

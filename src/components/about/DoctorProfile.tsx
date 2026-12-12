@@ -35,13 +35,14 @@ export default function DoctorProfile({
 }) {
   return (
     <article id={profile.slug} className="scroll-mt-28">
+      {profile.slug!==profile.sharedSlug && <span id={profile.sharedSlug} className="scroll-mt-28" />}
       <TrackedView type="doctor" viewKey={`doctor:${profile.slug}`} />
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-14">
         <Reveal className={`lg:col-span-4 ${flipped ? "lg:order-last" : ""}`}>
           <div className="lg:sticky lg:top-28">
             <figure className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-ivory-300 shadow-soft">
               <Image
-                src={profile.photo}
+                src={profile.photo} data-frame="" style={profile.framing}
                 alt={profile.photoAlt}
                 fill
                 sizes="(min-width: 1024px) 30vw, 90vw"

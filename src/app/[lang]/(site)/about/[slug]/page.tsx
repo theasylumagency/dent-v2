@@ -1,3 +1,5 @@
+import {redirect} from "next/navigation";
+import {decodeSlug} from "@/lib/localized-slugs";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -35,8 +37,10 @@ import TrackedView from "@/components/analytics/TrackedView";
  * search engines discount hardest.
  */
 
-export async function generateStaticParams() {
-    return (await getDoctorIndex()).map(({ slug }) => ({ slug }));
+export async function generateStaticParams({params}:{params:{lang:string}}) {
+  if(!isLocale(params.lang))return [];
+  const lang=params.lang;
+    return (await getDoctorIndex()).map(({ slugs }) => ({ slug: slugs[lang] }));
 }
 
 export async function generateMetadata({
@@ -62,16 +66,16 @@ export async function generateMetadata({
         doctor.focus ||
         `${doctor.name}, ${doctor.role} ${dict.doctor.metaTitleSuffix}`;
 
-    const path = `/about/${slug}`;
+    const path = `/about/${doctor.slug}`;
 
     return {
-        title,
+        title: /Total Charm Dent\s*$/i.test(title) ? { absolute: title } : title,
         description,
         alternates: {
             canonical: `/${lang}${path}`,
             languages: Object.fromEntries([
-                ...locales.map((l) => [htmlLang[l], `/${l}${path}`]),
-                ["x-default", `/en${path}`],
+                ...locales.map((l) => [htmlLang[l], `/${l}/about/${doctor.slugs[l]}`]),
+                ["x-default", `/en/about/${doctor.slugs.en}`],
             ]),
         },
         openGraph: {
@@ -100,6 +104,7 @@ export default async function DoctorPage({
 
     const doctor = await getDoctor(slug, locale);
     if (!doctor?.published) notFound();
+    if(decodeSlug(slug)!==doctor.slug) redirect(doctor.href);
 
     /* Everyone else, for the strip at the foot of the page. The lead doctor
        is included here — from a colleague's page he is a colleague. */
@@ -176,7 +181,7 @@ export default async function DoctorPage({
                         <div className="lg:sticky lg:top-28">
                             <figure className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] shadow-lift">
                                 <Image
-                                    src={doctor.photo}
+                                    src={doctor.photo} data-frame="" style={doctor.framing}
                                     alt={doctor.photoAlt}
                                     fill
                                     /* The largest image on the page and the thing above the
@@ -275,7 +280,7 @@ export default async function DoctorPage({
                                         <a href={member.href} className="group block">
                                             <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-ivory-300 shadow-soft transition-shadow duration-500 group-hover:shadow-lift">
                                                 <Image
-                                                    src={member.photo}
+                                                    src={member.photo} data-frame="" style={member.framing}
                                                     alt={member.photoAlt}
                                                     fill
                                                     sizes="(min-width: 1024px) 22vw, 45vw"

@@ -1,3 +1,5 @@
+import {photoOptions} from "./fields/photos";
+import {urlFields,checkURLs} from "./fields/slugs";
 import type { CollectionConfig, Field } from "payload";
 
 import { canManageContent, isClinicAdministrator } from "../access/roles";
@@ -76,6 +78,7 @@ export const Doctors: CollectionConfig = {
     /* The editor types a name and gets `archil-apkhadze`. An existing slug is
        never rewritten — it is the anchor `/ka/about#archil-apkhadze`, and a
        link someone shared must keep working after a spelling correction. */
+    beforeChange: [checkURLs],
     beforeValidate: [autoSlug({ collection: "doctors", source: "name" })],
     afterChange: [auditCollection(), afterChangeRevalidatePublicPages],
     afterDelete: [auditCollectionDelete(), afterDeleteRevalidatePublicPages],
@@ -128,6 +131,7 @@ export const Doctors: CollectionConfig = {
       defaultValue: 0,
       admin: { position: "sidebar", description: "რაც უფრო მცირე რიცხვია, მით ზემოთ დგას." },
     },
+    ...urlFields(),
     {
       name: "slug",
       type: "text",
@@ -169,6 +173,7 @@ export const Doctors: CollectionConfig = {
       relationTo: "media",
       required: true,
     },
+    photoOptions("photo", "portrait", "ფოტოს ენა და კადრირება"),
     {
       name: "focus",
       type: "text",

@@ -1,3 +1,5 @@
+import {slugsFor} from "@/lib/localized-slugs";
+import {frameStyles} from "@/lib/photo-frame";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -16,7 +18,7 @@ export default function LandingDoctor({ campaign, lang, profileLabel }: {
   const doctor = populatedDoctor(section?.practitioner);
   if (!section?.enabled || !doctor) return null;
 
-  const photo = landingMediaAsset(doctor.photo, "card");
+  const photo = landingMediaAsset(doctor.photoLocal??doctor.photo, "card");
   const tags = doctor.tags?.map((item) => item.text).filter(Boolean) ?? [];
 
   return (
@@ -26,11 +28,11 @@ export default function LandingDoctor({ campaign, lang, profileLabel }: {
           <Reveal className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-lift lg:col-span-5">
             <Image
               src={photo.url}
-              alt={photo.alt}
+              alt={lang!=="ka" && /\p{Script=Georgian}/u.test(photo.alt)?doctor.name:photo.alt}
               fill
               sizes="(min-width: 1280px) 480px, (min-width: 1024px) 40vw, 92vw"
               className="object-cover"
-              style={{ objectPosition: photo.objectPosition }}
+              data-frame="" style={frameStyles(doctor.photoCrop,{y:0})}
             />
           </Reveal>
         ) : null}
@@ -55,7 +57,7 @@ export default function LandingDoctor({ campaign, lang, profileLabel }: {
             </ul>
           ) : null}
           {doctor.published ? (
-            <Link href={route(lang, "doctor", doctor.slug)} className="mt-6 inline-block text-sm font-medium text-accent-700 underline underline-offset-4">
+            <Link href={route(lang, "doctor", slugsFor(doctor)[lang])} className="mt-6 inline-block text-sm font-medium text-accent-700 underline underline-offset-4">
               {profileLabel}
             </Link>
           ) : null}

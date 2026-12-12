@@ -75,6 +75,8 @@ export interface Config {
     equipment: Equipment;
     faq: Faq;
     media: Media;
+    videos: Video;
+    certificates: Certificate;
     'landing-pages': LandingPage;
     'analytics-aggregates': AnalyticsAggregate;
     'strategy-responses': StrategyResponse;
@@ -95,6 +97,8 @@ export interface Config {
     equipment: EquipmentSelect<false> | EquipmentSelect<true>;
     faq: FaqSelect<false> | FaqSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
+    certificates: CertificatesSelect<false> | CertificatesSelect<true>;
     'landing-pages': LandingPagesSelect<false> | LandingPagesSelect<true>;
     'analytics-aggregates': AnalyticsAggregatesSelect<false> | AnalyticsAggregatesSelect<true>;
     'strategy-responses': StrategyResponsesSelect<false> | StrategyResponsesSelect<true>;
@@ -110,12 +114,14 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ka' | 'en' | 'ru') | ('ka' | 'en' | 'ru')[];
   globals: {
+    website: Website;
     'clinic-info': ClinicInfo;
     seo: Seo;
     'booking-settings': BookingSetting;
     'analytics-settings': AnalyticsSetting;
   };
   globalsSelect: {
+    website: WebsiteSelect<false> | WebsiteSelect<true>;
     'clinic-info': ClinicInfoSelect<false> | ClinicInfoSelect<true>;
     seo: SeoSelect<false> | SeoSelect<true>;
     'booking-settings': BookingSettingsSelect<false> | BookingSettingsSelect<true>;
@@ -197,12 +203,46 @@ export interface Post {
   id: number;
   title: string;
   /**
-   * მისამართის ბოლო ნაწილი: /ka/news/მისამართი. ლათინური ასოები და დეფისი. სამივე ენას ერთი და იგივე აქვს.
+   * ცარიელი ველი იყენებს საერთო მისამართს. გამოიყენეთ პატარა ასოები, ციფრები და დეფისი.
+   */
+  slugKa?: string | null;
+  /**
+   * ცარიელი ველი იყენებს საერთო მისამართს. გამოიყენეთ პატარა ასოები, ციფრები და დეფისი.
+   */
+  slugEn?: string | null;
+  /**
+   * ცარიელი ველი იყენებს საერთო მისამართს. გამოიყენეთ პატარა ასოები, ციფრები და დეფისი.
+   */
+  slugRu?: string | null;
+  slugHistory?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * საერთო მისამართი ლათინური ასოებით. თითოეული ენის ვერსია აირჩიეთ ბლოკში „მისამართები ენების მიხედვით“.
    */
   slug: string;
   category: 'clinic' | 'guide';
   publishedAt: string;
   cover: number | Media;
+  /**
+   * საერთო ფოტოს შესაცვლელად მხოლოდ ამ ენაზე აირჩიეთ სხვა ფოტო. ცარიელი ველი იყენებს ქართულ, შემდეგ საერთო ფოტოს.
+   */
+  coverLocal?: (number | null) | Media;
+  coverCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * ერთი-ორი წინადადება. ჩანს ბარათზე და Google-ის შედეგებში — ანუ ხშირად ეს იკითხება სტატიაზე ადრე.
    */
@@ -362,7 +402,28 @@ export interface Doctor {
    */
   order: number;
   /**
-   * ავტომატურად ივსება სახელიდან. ღუზა „ჩვენს შესახებ“ გვერდზე: /ka/about#archil-apkhadze
+   * ცარიელი ველი იყენებს საერთო მისამართს. გამოიყენეთ პატარა ასოები, ციფრები და დეფისი.
+   */
+  slugKa?: string | null;
+  /**
+   * ცარიელი ველი იყენებს საერთო მისამართს. გამოიყენეთ პატარა ასოები, ციფრები და დეფისი.
+   */
+  slugEn?: string | null;
+  /**
+   * ცარიელი ველი იყენებს საერთო მისამართს. გამოიყენეთ პატარა ასოები, ციფრები და დეფისი.
+   */
+  slugRu?: string | null;
+  slugHistory?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * საერთო მისამართი ავტომატურად ივსება სახელიდან. სხვადასხვა ენისთვის გახსენით „მისამართები ენების მიხედვით“.
    */
   slug: string;
   /**
@@ -374,6 +435,19 @@ export interface Doctor {
    */
   role: string;
   photo: number | Media;
+  /**
+   * საერთო ფოტოს შესაცვლელად მხოლოდ ამ ენაზე აირჩიეთ სხვა ფოტო. ცარიელი ველი იყენებს ქართულ, შემდეგ საერთო ფოტოს.
+   */
+  photoLocal?: (number | null) | Media;
+  photoCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * რამდენიმე სიტყვა — რას აკეთებს. ჩანს სახელის ქვემოთ.
    */
@@ -500,6 +574,32 @@ export interface Case {
    */
   afterImage: number | Media;
   /**
+   * საერთო ფოტოს შესაცვლელად მხოლოდ ამ ენაზე აირჩიეთ სხვა ფოტო. ცარიელი ველი იყენებს ქართულ, შემდეგ საერთო ფოტოს.
+   */
+  beforeImageLocal?: (number | null) | Media;
+  beforeImageCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * საერთო ფოტოს შესაცვლელად მხოლოდ ამ ენაზე აირჩიეთ სხვა ფოტო. ცარიელი ველი იყენებს ქართულ, შემდეგ საერთო ფოტოს.
+   */
+  afterImageLocal?: (number | null) | Media;
+  afterImageCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
    * ერთი-ორი წინადადება: რა იყო საწყისი მდგომარეობა და რა შეიცვალა. ეს ტექსტი ფოტოების გვერდით დგას.
    */
   summary: string;
@@ -564,6 +664,19 @@ export interface Equipment {
   manufacturerUrl: string;
   photo?: (number | null) | Media;
   /**
+   * საერთო ფოტოს შესაცვლელად მხოლოდ ამ ენაზე აირჩიეთ სხვა ფოტო. ცარიელი ველი იყენებს ქართულ, შემდეგ საერთო ფოტოს.
+   */
+  photoLocal?: (number | null) | Media;
+  photoCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
    * ბარათიდან ბმულები ამ სერვისებზე გაიყვანება.
    */
   services?: (number | Service)[] | null;
@@ -619,6 +732,46 @@ export interface Faq {
   createdAt: string;
 }
 /**
+ * მთავარი გვერდის მოკლე ვიდეოები. გამოიყენეთ MP4 (H.264), მაქსიმუმ 25 მბ.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * აქ ატვირთული PDF ფაილები საჯაროა. ატვირთეთ მხოლოდ გამოსაქვეყნებელი სერტიფიკატი, მაქსიმუმ 10 მბ.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certificates".
+ */
+export interface Certificate {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * სარეკლამო კამპანიის გვერდები. მისამართი: /ka/slug. სავალდებულოა მხოლოდ სახელი და სათაური — დანარჩენი ველები ცარიელი რომ დატოვოთ, ტექსტი ავტომატურად ჩაისმება.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -631,7 +784,28 @@ export interface LandingPage {
    */
   status: 'draft' | 'active' | 'archived';
   /**
-   * ავტომატურად ივსება სახელიდან. გვერდი გაიხსნება: /ka/slug
+   * ცარიელი ველი იყენებს საერთო მისამართს. გამოიყენეთ პატარა ასოები, ციფრები და დეფისი.
+   */
+  slugKa?: string | null;
+  /**
+   * ცარიელი ველი იყენებს საერთო მისამართს. გამოიყენეთ პატარა ასოები, ციფრები და დეფისი.
+   */
+  slugEn?: string | null;
+  /**
+   * ცარიელი ველი იყენებს საერთო მისამართს. გამოიყენეთ პატარა ასოები, ციფრები და დეფისი.
+   */
+  slugRu?: string | null;
+  slugHistory?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * საერთო მისამართი ივსება სახელიდან. სხვა ვარიანტებისთვის გახსენით „მისამართები ენების მიხედვით“.
    */
   slug: string;
   /**
@@ -672,9 +846,35 @@ export interface LandingPage {
      */
     desktopImage?: (number | null) | Media;
     /**
+     * საერთო ფოტოს შესაცვლელად მხოლოდ ამ ენაზე აირჩიეთ სხვა ფოტო. ცარიელი ველი იყენებს ქართულ, შემდეგ საერთო ფოტოს.
+     */
+    desktopImageLocal?: (number | null) | Media;
+    desktopImageCrop?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
      * არასავალდებულო, 1080 × 1350 px. თუ ცარიელია, კომპიუტერის სურათი გამოიყენება.
      */
     mobileImage?: (number | null) | Media;
+    /**
+     * საერთო ფოტოს შესაცვლელად მხოლოდ ამ ენაზე აირჩიეთ სხვა ფოტო. ცარიელი ველი იყენებს ქართულ, შემდეგ საერთო ფოტოს.
+     */
+    mobileImageLocal?: (number | null) | Media;
+    mobileImageCrop?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
   };
   /**
    * 2–4 მოკლე არგუმენტი. ცარიელი რომ დატოვოთ, კლინიკის სტანდარტული სამი არგუმენტი ჩაისმება.
@@ -737,6 +937,19 @@ export interface LandingPage {
      */
     enabled?: boolean | null;
     image?: (number | null) | Media;
+    /**
+     * საერთო ფოტოს შესაცვლელად მხოლოდ ამ ენაზე აირჩიეთ სხვა ფოტო. ცარიელი ველი იყენებს ქართულ, შემდეგ საერთო ფოტოს.
+     */
+    imageLocal?: (number | null) | Media;
+    imageCrop?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     title?: string | null;
     text?: string | null;
   };
@@ -796,6 +1009,10 @@ export interface LandingPage {
      * ცარიელია — გამოიყენება პირველი ეკრანის სურათი.
      */
     socialImage?: (number | null) | Media;
+    /**
+     * საერთო ფოტოს შესაცვლელად მხოლოდ ამ ენაზე აირჩიეთ სხვა ფოტო. ცარიელი ველი იყენებს ქართულ, შემდეგ საერთო ფოტოს.
+     */
+    socialImageLocal?: (number | null) | Media;
     /**
      * რომელ ძებნაზე მუშაობს ეს გვერდი — მაგ.: „ბრეკეტები თბილისში“. გვერდზე არ ჩნდება და Google-ს არ ეგზავნება: ეს შენი ჩანაწერია, რომ ტექსტის წერისას თვალწინ გქონდეს. (Google მეტა-keywords-ს 2009 წლიდან აღარ კითხულობს — ამიტომ არსად ვწერთ.)
      */
@@ -971,6 +1188,14 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'videos';
+        value: number | Video;
+      } | null)
+    | ({
+        relationTo: 'certificates';
+        value: number | Certificate;
+      } | null)
+    | ({
         relationTo: 'landing-pages';
         value: number | LandingPage;
       } | null)
@@ -1052,10 +1277,16 @@ export interface BookingRequestsSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
+  slugKa?: T;
+  slugEn?: T;
+  slugRu?: T;
+  slugHistory?: T;
   slug?: T;
   category?: T;
   publishedAt?: T;
   cover?: T;
+  coverLocal?: T;
+  coverCrop?: T;
   excerpt?: T;
   body?: T;
   metaTitle?: T;
@@ -1094,10 +1325,16 @@ export interface DoctorsSelect<T extends boolean = true> {
   isLead?: T;
   experienceYears?: T;
   order?: T;
+  slugKa?: T;
+  slugEn?: T;
+  slugRu?: T;
+  slugHistory?: T;
   slug?: T;
   name?: T;
   role?: T;
   photo?: T;
+  photoLocal?: T;
+  photoCrop?: T;
   focus?: T;
   tags?:
     | T
@@ -1149,6 +1386,10 @@ export interface CasesSelect<T extends boolean = true> {
   direction?: T;
   beforeImage?: T;
   afterImage?: T;
+  beforeImageLocal?: T;
+  beforeImageCrop?: T;
+  afterImageLocal?: T;
+  afterImageCrop?: T;
   summary?: T;
   duration?: T;
   doctor?: T;
@@ -1169,6 +1410,8 @@ export interface EquipmentSelect<T extends boolean = true> {
   manufacturerName?: T;
   manufacturerUrl?: T;
   photo?: T;
+  photoLocal?: T;
+  photoCrop?: T;
   services?: T;
   summary?: T;
   body?: T;
@@ -1248,10 +1491,48 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "certificates_select".
+ */
+export interface CertificatesSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "landing-pages_select".
  */
 export interface LandingPagesSelect<T extends boolean = true> {
   status?: T;
+  slugKa?: T;
+  slugEn?: T;
+  slugRu?: T;
+  slugHistory?: T;
   slug?: T;
   indexable?: T;
   startsAt?: T;
@@ -1268,7 +1549,11 @@ export interface LandingPagesSelect<T extends boolean = true> {
         ctaLabel?: T;
         layout?: T;
         desktopImage?: T;
+        desktopImageLocal?: T;
+        desktopImageCrop?: T;
         mobileImage?: T;
+        mobileImageLocal?: T;
+        mobileImageCrop?: T;
       };
   reasons?:
     | T
@@ -1321,6 +1606,8 @@ export interface LandingPagesSelect<T extends boolean = true> {
     | {
         enabled?: T;
         image?: T;
+        imageLocal?: T;
+        imageCrop?: T;
         title?: T;
         text?: T;
       };
@@ -1366,6 +1653,7 @@ export interface LandingPagesSelect<T extends boolean = true> {
         metaTitle?: T;
         metaDescription?: T;
         socialImage?: T;
+        socialImageLocal?: T;
         focusKeyword?: T;
       };
   updatedAt?: T;
@@ -1482,6 +1770,177 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * მთავარი და შიდა გვერდები. აირჩიეთ ენა. ცვლილებები გამოჩნდება შენახვის შემდეგ.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "website".
+ */
+export interface Website {
+  id: number;
+  copy?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * აირჩიეთ ფოტო არჩეული ენისთვის. ცარიელი ველი იყენებს ქართულ ფოტოს ან საიტის საწყის სურათს.
+   */
+  facade?: (number | null) | Media;
+  facadeCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * აირჩიეთ ფოტო არჩეული ენისთვის. ცარიელი ველი იყენებს ქართულ ფოტოს ან საიტის საწყის სურათს.
+   */
+  interiorOne?: (number | null) | Media;
+  interiorOneCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * აირჩიეთ ფოტო არჩეული ენისთვის. ცარიელი ველი იყენებს ქართულ ფოტოს ან საიტის საწყის სურათს.
+   */
+  interiorTwo?: (number | null) | Media;
+  interiorTwoCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * აირჩიეთ ფოტო არჩეული ენისთვის. ცარიელი ველი იყენებს ქართულ ფოტოს ან საიტის საწყის სურათს.
+   */
+  aboutPhoto?: (number | null) | Media;
+  aboutPhotoCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * აირჩიეთ ფოტო არჩეული ენისთვის. ცარიელი ველი იყენებს ქართულ ფოტოს ან საიტის საწყის სურათს.
+   */
+  contactPhoto?: (number | null) | Media;
+  contactPhotoCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * 16:9, MP4. არჩეული ვიდეო გამოჩნდება მობილურზეც, თუ ვერტიკალურ ვიდეოს არ მიუთითებთ.
+   */
+  wide?: (number | null) | Video;
+  /**
+   * 9:16, MP4. ცარიელი ველების შემთხვევაში გამოიყენება საიტის საწყისი ვიდეოები.
+   */
+  tall?: (number | null) | Video;
+  still?: boolean | null;
+  /**
+   * აირჩიეთ ფოტო არჩეული ენისთვის. ცარიელი ველი იყენებს ქართულ ფოტოს ან საიტის საწყის სურათს.
+   */
+  poster?: (number | null) | Media;
+  posterCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * სხვა ენაზე ცარიელი ველი იყენებს ქართულ ფაილს. თუ ქართული ველიც ცარიელია, გამოჩნდება საიტის საწყისი სერტიფიკატი.
+   */
+  certificateFile?: (number | null) | Certificate;
+  /**
+   * დაურთეთ იმავე სერტიფიკატის სრული გამოსახულება. გვერდზე ფურცელი მთლიანად გამოჩნდება.
+   */
+  certificatePreview?: (number | null) | Media;
+  issuer?: string | null;
+  certificateNumber?: string | null;
+  issuedOn?: string | null;
+  validUntil?: string | null;
+  /**
+   * აირჩიეთ ფოტო არჩეული ენისთვის. ცარიელი ველი იყენებს ქართულ ფოტოს ან საიტის საწყის სურათს.
+   */
+  cbct?: (number | null) | Media;
+  cbctCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * აირჩიეთ ფოტო არჩეული ენისთვის. ცარიელი ველი იყენებს ქართულ ფოტოს ან საიტის საწყის სურათს.
+   */
+  trios?: (number | null) | Media;
+  triosCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * აირჩიეთ ფოტო არჩეული ენისთვის. ცარიელი ველი იყენებს ქართულ ფოტოს ან საიტის საწყის სურათს.
+   */
+  airflow?: (number | null) | Media;
+  airflowCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * აირჩიეთ ფოტო არჩეული ენისთვის. ცარიელი ველი იყენებს ქართულ ფოტოს ან საიტის საწყის სურათს.
+   */
+  zoom?: (number | null) | Media;
+  zoomCrop?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * ტელეფონები, ფოსტა და მისამართი. ეს მონაცემები საიტის ყველა გვერდზეა და Google-საც მიეწოდება — ანუ აქ დაშვებული შეცდომა ყველგან ჩანს.
@@ -1761,6 +2220,45 @@ export interface AnalyticsSetting {
   metaPixelId?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "website_select".
+ */
+export interface WebsiteSelect<T extends boolean = true> {
+  copy?: T;
+  facade?: T;
+  facadeCrop?: T;
+  interiorOne?: T;
+  interiorOneCrop?: T;
+  interiorTwo?: T;
+  interiorTwoCrop?: T;
+  aboutPhoto?: T;
+  aboutPhotoCrop?: T;
+  contactPhoto?: T;
+  contactPhotoCrop?: T;
+  wide?: T;
+  tall?: T;
+  still?: T;
+  poster?: T;
+  posterCrop?: T;
+  certificateFile?: T;
+  certificatePreview?: T;
+  issuer?: T;
+  certificateNumber?: T;
+  issuedOn?: T;
+  validUntil?: T;
+  cbct?: T;
+  cbctCrop?: T;
+  trios?: T;
+  triosCrop?: T;
+  airflow?: T;
+  airflowCrop?: T;
+  zoom?: T;
+  zoomCrop?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

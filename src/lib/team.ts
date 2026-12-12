@@ -1,3 +1,5 @@
+import {slugsFor,type Address,matchesEntry} from "./localized-slugs";
+import {frameStyles} from "./photo-frame";
 import type { Locale } from "@/i18n/config";
 import { cms, mediaAlt, mediaUrl, toBlocks, toStrings } from "./cms";
 import type { Block } from "./news-shared";
@@ -21,6 +23,10 @@ export type Doctor = {
   name: string;
   role: string;
   photo: string;
+  framing:import("react").CSSProperties;
+  slugs:import("./localized-slugs").Slugs;
+  slugHistory?:unknown;
+  sharedSlug:string;
   photoAlt: string;
   /**
    * Where a link to this doctor should go.
@@ -50,11 +56,13 @@ export type Doctor = {
   updatedAt: string;
 };
 
-type DoctorDoc = {
+type DoctorDoc = Address & {
   slug: string;
   name: string;
   role: string;
   photo?: unknown;
+  photoLocal?:unknown;
+  photoCrop?:unknown;
   isLead?: boolean;
   published?: boolean;
   focus?: string;
@@ -72,15 +80,18 @@ type DoctorDoc = {
 
 function toDoctor(doc: DoctorDoc, lang: Locale): Doctor {
   const published = Boolean(doc.published);
-  const pageHref = published ? route(lang, "doctor", doc.slug) : null;
+  const label = [doc.name,doc.role].filter(Boolean).join(" — ");
+  const alt = mediaAlt(doc.photoLocal ?? doc.photo, label);
+  const pageHref = published ? route(lang, "doctor", slugsFor(doc)[lang]) : null;
 
   return {
-    slug: doc.slug,
+    slug: slugsFor(doc)[lang], sharedSlug:doc.slug,slugs:slugsFor(doc),slugHistory:doc.slugHistory,
+    framing:frameStyles(doc.photoCrop,{y:0}),
     name: doc.name,
     role: doc.role,
-    photo: mediaUrl(doc.photo),
-    photoAlt: mediaAlt(doc.photo, `${doc.name} — ${doc.role}`),
-    href: pageHref ?? `${route(lang, "about")}#${doc.slug}`,
+    photo: mediaUrl(doc.photoLocal ?? doc.photo),
+    photoAlt: lang !== "ka" && /\p{Script=Georgian}/u.test(alt) ? label : alt,
+    href: pageHref ?? `${route(lang, "about")}#${slugsFor(doc)[lang]}`,
     pageHref,
     isLead: Boolean(doc.isLead),
     published,
@@ -101,7 +112,7 @@ function toDoctor(doc: DoctorDoc, lang: Locale): Doctor {
 /** One doctor by slug, or null. Drives `/[lang]/about/[slug]`. */
 export async function getDoctor(slug: string, lang: Locale): Promise<Doctor | null> {
   const doctors = await getDoctors(lang);
-  return doctors.find((doctor) => doctor.slug === slug) ?? null;
+  return doctors.find((doctor) => matchesEntry(doctor,lang,slug)) ?? null;
 }
 
 /**
@@ -109,9 +120,9 @@ export async function getDoctor(slug: string, lang: Locale): Promise<Doctor | nu
  * sitemap. An unpublished profile has no page: it would be a URL whose only
  * content is a note saying the content is not ready.
  */
-export async function getDoctorIndex(): Promise<{ slug: string; updatedAt: string }[]> {
+export async function getDoctorIndex(): Promise<{ slug: string; slugs: import("./localized-slugs").Slugs; updatedAt: string }[]> {
   const payload = await cms();
-  /* Two fields, not whole documents: this runs for every sitemap rebuild
+  /* URL fields and datestamp only: this runs for every sitemap rebuild
      and every `generateStaticParams`, and going through `getDoctors` would
      populate five photos and convert five bios to throw all of it away. */
   const result = await payload.find({
@@ -120,12 +131,12 @@ export async function getDoctorIndex(): Promise<{ slug: string; updatedAt: strin
     depth: 0,
     limit: 100,
     sort: "order",
-    select: { slug: true, updatedAt: true },
+    select: { slug: true,slugKa:true,slugEn:true,slugRu:true, updatedAt: true },
     where: { published: { equals: true } },
   });
 
   return result.docs.map((doc) => ({
-    slug: String(doc.slug),
+    slug: String(doc.slug),slugs:slugsFor(doc),
     updatedAt: String(doc.updatedAt ?? ""),
   }));
 }
