@@ -1,3 +1,5 @@
+import {redirect} from "next/navigation";
+import {decodeSlug} from "@/lib/localized-slugs";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,8 +18,10 @@ import Breadcrumbs from "@/components/services/Breadcrumbs";
 import BookingCta from "@/components/services/BookingCta";
 import PostCard from "@/components/news/PostCard";
 
-export async function generateStaticParams() {
-  return (await getPostSlugs()).map((slug) => ({ slug }));
+export async function generateStaticParams({params}:{params:{lang:string}}) {
+  if(!isLocale(params.lang))return [];
+  const lang=params.lang;
+  return (await getPostSlugs(lang)).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -39,13 +43,13 @@ export async function generateMetadata({
   const description = post.metaDescription || post.excerpt;
 
   return {
-    title,
+    title: /Total Charm Dent\s*$/i.test(title) ? { absolute: title } : title,
     description,
     alternates: {
-      canonical: `/${lang}/news/${slug}`,
+      canonical: `/${lang}/news/${post.slug}`,
       languages: Object.fromEntries([
-        ...locales.map((l) => [htmlLang[l], `/${l}/news/${slug}`]),
-        ["x-default", `/en/news/${slug}`],
+        ...locales.map((l) => [htmlLang[l], `/${l}/news/${post.slugs[l]}`]),
+        ["x-default", `/en/news/${post.slugs.en}`],
       ]),
     },
     openGraph: {
@@ -54,7 +58,7 @@ export async function generateMetadata({
       title,
       description,
       locale: htmlLang[lang].replace("-", "_"),
-      url: `/${lang}/news/${slug}`,
+      url: `/${lang}/news/${post.slug}`,
       publishedTime: post.publishedAt,
       images: [{ url: post.cover, alt: post.coverAlt }],
     },
@@ -74,6 +78,7 @@ export default async function PostPage({
   const t = dict.news;
   const post = await getPost(slug, locale);
   if (!post) notFound();
+  if(decodeSlug(slug)!==post.slug)redirect(post.href);
 
   const newsHref = route(locale, "news");
   const related = (await getPosts(locale))
@@ -167,7 +172,7 @@ export default async function PostPage({
           <div className="shell">
             <Reveal className="relative mx-auto aspect-[16/9] max-w-4xl overflow-hidden rounded-card bg-ivory-300 shadow-soft">
               <Image
-                src={post.cover}
+                src={post.cover} data-frame="" style={post.framing}
                 alt={post.coverAlt}
                 fill
                 sizes="(min-width: 1024px) 56rem, 100vw"

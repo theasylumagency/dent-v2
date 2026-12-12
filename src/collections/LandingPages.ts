@@ -1,3 +1,8 @@
+import {photoOptions} from "./fields/photos";
+import {seoCounter} from "./fields/seo-counter";
+import {slugsFor} from "@/lib/localized-slugs";
+import {isLocale} from "@/i18n/config";
+import {urlFields,checkURLs} from "./fields/slugs";
 import { canManageContent, isClinicAdministrator } from "../access/roles";
 
 import type {
@@ -10,7 +15,7 @@ import type {
 
 import { groups, landingPages as t } from "@/admin/labels";
 import { RESERVED_SLUGS, SLUG_PATTERN, slugify } from "@/lib/campaign-slug";
-import { afterChangeRevalidate, afterDeleteRevalidate } from "./hooks/revalidate";
+import { afterChangeRevalidatePublicPages, afterDeleteRevalidatePublicPages } from "./hooks/revalidate";
 import { focusKeyword } from "./fields/seo";
 import { auditCollection, auditCollectionDelete } from "@/lib/audit/logger";
 
@@ -67,6 +72,7 @@ type TextOptions = {
 /** One localized text or textarea field, with the admin chrome attached. */
 function text(name: string, options: TextOptions): Field {
   const admin = {
+    ...(name==="metaTitle"||name==="metaDescription"?{components:seoCounter(name==="metaTitle"?65:175)}:{}),
     description: options.description,
     placeholder: options.placeholder,
     condition: options.condition,
@@ -227,17 +233,17 @@ export const LandingPages: CollectionConfig = {
       const slug = typeof doc?.slug === "string" ? doc.slug : "";
       if (!slug) return null;
       const locale = options?.locale && options.locale !== "all" ? options.locale : DEFAULT_LOCALE;
-      return `/${locale}/${slug}`;
+      return "/"+locale+"/"+slugsFor({...doc,slug})[isLocale(locale)?locale:"ka"];
     },
   },
 
   hooks: {
     beforeValidate: [autoSlug],
-    beforeChange: [validateArchivedRedirect],
-    afterChange: [auditCollection(), afterChangeRevalidate((doc) => [`/${String(doc.slug ?? "")}`])],
+    beforeChange: [validateArchivedRedirect,checkURLs],
+    afterChange: [auditCollection(), afterChangeRevalidatePublicPages],
     afterDelete: [
       auditCollectionDelete(),
-      afterDeleteRevalidate((doc) => [`/${String(doc.slug ?? "")}`]),
+      afterDeleteRevalidatePublicPages,
     ],
   },
 
@@ -260,6 +266,7 @@ export const LandingPages: CollectionConfig = {
         { label: "დასრულებული", value: "archived" },
       ],
     },
+    ...urlFields(),
     {
       name: "slug",
       type: "text",
@@ -275,7 +282,7 @@ export const LandingPages: CollectionConfig = {
         const raw = typeof value === "string" ? value : "";
         const slug = raw.trim();
         if (!slug) return "მისამართი სავალდებულოა — ჩაწერეთ კამპანიის სახელი და ავტომატურად შეივსება.";
-        if (slug !== raw) return "წაშალეთ ზედმეტი ჰარეები.";
+        if (slug !== raw) return "წაშალეთ ზედმეტი გამოტოვებები.";
         if (!SLUG_PATTERN.test(slug)) {
           return "დაშვებულია მხოლოდ პატარა ლათინური ასოები, ციფრები და დეფისი.";
         }
@@ -286,7 +293,7 @@ export const LandingPages: CollectionConfig = {
       },
       admin: {
         position: "sidebar",
-        description: "ავტომატურად ივსება სახელიდან. გვერდი გაიხსნება: /ka/slug",
+        description: "საერთო მისამართი ივსება სახელიდან. სხვა ვარიანტებისთვის გახსენით „მისამართები ენების მიხედვით“.",
       },
     },
     {
@@ -407,6 +414,7 @@ export const LandingPages: CollectionConfig = {
                     description: "სასურველი ზომა 1920 × 1200 px. მნიშვნელოვანი ობიექტი ცენტრთან ახლოს დატოვეთ.",
                   },
                 },
+                photoOptions("desktopImage", "landing", "მთავარი ფოტოს ენა და კადრირება"),
                 {
                   name: "mobileImage",
                   type: "upload",
@@ -416,6 +424,7 @@ export const LandingPages: CollectionConfig = {
                     description: "არასავალდებულო, 1080 × 1350 px. თუ ცარიელია, კომპიუტერის სურათი გამოიყენება.",
                   },
                 },
+                photoOptions("mobileImage", "landingMobile", "მობილურის ფოტოს ენა და კადრირება"),
               ],
             },
             {
@@ -531,6 +540,7 @@ export const LandingPages: CollectionConfig = {
                   label: "ფოტო",
                   admin: { condition: whenEnabled },
                 },
+                photoOptions("image", "landscape", "კლინიკის ფოტოს ენა და კადრირება"),
                 text("title", { label: "სათაური", condition: whenEnabled }),
                 text("text", { label: "ტექსტი", textarea: true, condition: whenEnabled }),
               ],
@@ -657,6 +667,7 @@ export const LandingPages: CollectionConfig = {
                   label: "გაზიარების სურათი",
                   admin: { description: "ცარიელია — გამოიყენება პირველი ეკრანის სურათი." },
                 },
+                photoOptions("socialImage", "cover", "გაზიარების ფოტოს ენა"),
                 focusKeyword(),
               ],
             },

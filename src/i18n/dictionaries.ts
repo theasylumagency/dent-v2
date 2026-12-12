@@ -1,3 +1,6 @@
+import {cache} from "react";
+import {websiteCopy} from "@/lib/website";
+import {applyCopy} from "@/lib/site-copy";
 import "server-only";
 import type { Locale } from "./config";
 
@@ -14,7 +17,7 @@ const dictionaries = {
 /** The Georgian dictionary is the source of truth for the shape. */
 export type Dictionary = Awaited<ReturnType<(typeof dictionaries)["ka"]>>;
 
-export async function getDictionary(locale: Locale): Promise<Dictionary> {
-  const load = dictionaries[locale];
-  return load() as Promise<Dictionary>;
-}
+export const getDictionary=cache(async (locale:Locale):Promise<Dictionary>=>{
+ const [base,copy]=await Promise.all([dictionaries[locale](),websiteCopy(locale)]);
+ return applyCopy(base as Dictionary,copy);
+});

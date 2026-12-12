@@ -1,3 +1,4 @@
+import {frameStyles} from "@/lib/photo-frame";
 import Image from "next/image";
 
 import type { LandingPage } from "@/payload-types";
@@ -15,7 +16,7 @@ export default function LandingClinic({
 }) {
   const section = campaign.clinicSection;
   if (!section?.enabled) return null;
-  const image = landingMediaAsset(section.image, "wide");
+  const image = landingMediaAsset(section.imageLocal??section.image, "wide");
 
   return (
     <section className="section border-b border-ivory-400 bg-ivory-100">
@@ -50,7 +51,7 @@ export default function LandingClinic({
               fill
               sizes="(min-width: 1280px) 650px, (min-width: 1024px) 55vw, 92vw"
               className="object-cover"
-              style={{ objectPosition: image.objectPosition }}
+              data-slot="image" data-frame="" style={frameStyles(section.imageCrop,image.focus)}
             />
           </Reveal>
         ) : null}

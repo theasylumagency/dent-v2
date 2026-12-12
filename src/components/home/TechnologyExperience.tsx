@@ -42,6 +42,7 @@ export type TechnologyExperienceCopy = {
 
 type TechnologyExperienceProps = {
   copy: TechnologyExperienceCopy;
+  photos:Record<SceneKey,{src:string;style:import("react").CSSProperties}>;
   technologyHref: string;
 };
 
@@ -155,7 +156,7 @@ export default function TechnologyExperience(props: TechnologyExperienceProps) {
  * motion-value listener. `setActive` with an unchanged value is a no-op, so
  * the listener costs nothing between step boundaries.
  */
-function AnimatedTechnology({ copy, technologyHref }: TechnologyExperienceProps) {
+function AnimatedTechnology({ copy, technologyHref,photos }: TechnologyExperienceProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const count = SCENES.length;
@@ -304,7 +305,7 @@ function AnimatedTechnology({ copy, technologyHref }: TechnologyExperienceProps)
                     className="tech-shot absolute inset-0"
                   >
                     <Image
-                      src={scene.src}
+                      src={photos[scene.key].src || scene.src} data-slot={scene.key} data-frame="" style={photos[scene.key].style}
                       alt={copy.scenes[scene.key].alt}
                       fill
                       sizes="(min-width: 1024px) 55vw, 92vw"
@@ -438,7 +439,7 @@ function BrandRings() {
  * grid on the same light surface. Nothing pins and nothing is tied to the
  * scroll — every word the animated version says is here, in the same order.
  */
-function StaticTechnology({ copy, technologyHref }: TechnologyExperienceProps) {
+function StaticTechnology({ copy, technologyHref,photos }: TechnologyExperienceProps) {
   return (
     <section
       id="technology"
@@ -455,7 +456,7 @@ function StaticTechnology({ copy, technologyHref }: TechnologyExperienceProps) {
             <article key={scene.key}>
               <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-brand-950 shadow-lift">
                 <Image
-                  src={scene.src}
+                  src={photos[scene.key].src || scene.src} data-slot={scene.key} data-frame="" style={photos[scene.key].style}
                   alt={sceneCopy.alt}
                   fill
                   sizes="(min-width: 640px) 45vw, 92vw"

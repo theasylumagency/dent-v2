@@ -61,7 +61,7 @@ export default function CaseEntry({
               <figcaption className="label-micro mb-3">{t.beforeLabel}</figcaption>
               <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-ivory-300 shadow-soft">
                 <Image
-                  src={entry.before.src}
+                  src={entry.before.src} data-frame="" style={entry.before.framing}
                   alt={entry.before.alt}
                   fill
                   sizes="(min-width: 1024px) 44vw, 92vw"
@@ -80,7 +80,7 @@ export default function CaseEntry({
               <figcaption className="label-micro mb-3 text-accent-700">{t.afterLabel}</figcaption>
               <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-ivory-300 shadow-lift">
                 <Image
-                  src={entry.after.src}
+                  src={entry.after.src} data-frame="" style={entry.after.framing}
                   alt={entry.after.alt}
                   fill
                   sizes="(min-width: 1024px) 44vw, 92vw"

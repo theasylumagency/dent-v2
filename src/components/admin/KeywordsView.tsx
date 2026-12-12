@@ -178,7 +178,7 @@ export default async function KeywordsView({ initPageResult }: AdminViewServerPr
           d,
           title.ka || title.en || title.ru || String(d.slug),
           `/admin/collections/posts/${d.id}`,
-          `/news/${String(d.slug)}`,
+          `/news/${String(d.slugKa || d.slug)}`,
         );
       }),
     },
@@ -192,7 +192,7 @@ export default async function KeywordsView({ initPageResult }: AdminViewServerPr
           d,
           name.ka || name.en || name.ru || String(d.slug),
           `/admin/collections/doctors/${d.id}`,
-          `/about/${String(d.slug)}`,
+          `/about/${String(d.slugKa || d.slug)}`,
         );
       }),
     },
@@ -205,7 +205,7 @@ export default async function KeywordsView({ initPageResult }: AdminViewServerPr
         return {
           page: text(d.campaignName) || String(d.slug),
           href: `/admin/collections/landing-pages/${d.id}`,
-          url: `/${String(d.slug)}`,
+          url: `/${String(d.slugKa || d.slug)}`,
           keyword: perLocale(seo.focusKeyword, text),
           hasTitle: Object.fromEntries(
             locales.map((l) => [l, Boolean(perLocale(seo.metaTitle, text)[l])]),

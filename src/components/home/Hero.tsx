@@ -1,3 +1,4 @@
+import type {HeroAssets} from "@/lib/website";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -11,13 +12,7 @@ import HeroMedia from "./HeroMedia";
 /**
  * Inverted hero — brand blue carries the whole section.
  *
- * Exactly one screen tall everywhere (`.h-viewport`), which is the
- * constraint the layout is built around: nothing here scrolls, so the
- * content is only what survives at the shortest supported height. The
- * fact row, the floating hours card and the scroll cue that used to sit
- * at the bottom are gone for that reason rather than by oversight — on a
- * 667px phone they were the difference between "one screen" and "clipped".
- *
+ * At least one screen tall. Longer editor-provided text can expand the hero.
  * Two arrangements, one markup tree:
  *
  *   • ≥1024px — copy left, video in a right-hand panel, split by a
@@ -32,12 +27,12 @@ import HeroMedia from "./HeroMedia";
  * still sits above the copy layer and stays clickable. Putting the media
  * on `-z-10` would have buried that button.
  */
-export default async function Hero({ dict, lang }: { dict: Dictionary; lang: Locale }) {
+export default async function Hero({ dict, lang,assets }: { dict: Dictionary; lang: Locale;assets:HeroAssets }) {
   /* A compact preview of the team, with the lead doctor first. */
   const faces = (await getDoctors(lang)).slice(0, 4);
 
   return (
-    <section className="on-dark relative isolate h-viewport overflow-hidden bg-brand-900">
+    <section className="on-dark relative isolate min-h-[100svh] overflow-hidden bg-brand-900">
       {/* Base wash ---------------------------------------------------
           Light at the bottom-left, where the headline sits, falling away
           to near-black at the top-right, where the video is. A gradient
@@ -55,7 +50,7 @@ export default async function Hero({ dict, lang }: { dict: Dictionary; lang: Loc
       {/* Media — full-bleed on mobile, right panel from lg. This box is
           what decides the crop; HeroMedia only fills it. */}
       <div className="absolute inset-0 lg:left-[56%]">
-        <HeroMedia dict={dict} />
+        <HeroMedia dict={dict} assets={assets} />
 
         {/* Mobile scrim. Below lg the copy sits directly on the footage,
             so it needs a floor: opaque at the bottom, clear by two
@@ -91,7 +86,7 @@ export default async function Hero({ dict, lang }: { dict: Dictionary; lang: Loc
           centres it in the space the header actually leaves over —
           `pt-[8.5rem]` is the unscrolled header (40px utility strip +
           96px bar), so `justify-center` centres below it, not behind it. */}
-      <div className="hero-copy-layout relative z-10 flex h-full flex-col justify-end pb-32 pt-24 lg:justify-center lg:pb-0 lg:pt-[8.5rem]">
+      <div className="hero-copy-layout relative z-10 flex min-h-[100svh] [overflow-wrap:anywhere] flex-col justify-end pb-32 pt-24 lg:justify-center lg:pb-0 lg:pt-[8.5rem]">
         <div className="shell">
           <div className="max-w-[34rem]">
             <p className="eyebrow">{dict.hero.eyebrow}</p>
@@ -105,7 +100,7 @@ export default async function Hero({ dict, lang }: { dict: Dictionary; lang: Loc
               {dict.hero.lead}
             </p>
 
-            <div className="hero-actions mt-8 flex flex-col gap-3 sm:flex-row sm:items-center lg:mt-10">
+            <div className="hero-actions mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:mt-10">
               <BookingTrigger className="btn-primary">
                 {dict.hero.ctaPrimary}
               </BookingTrigger>
@@ -134,7 +129,7 @@ export default async function Hero({ dict, lang }: { dict: Dictionary; lang: Loc
                     }`}
                   >
                     <Image
-                      src={member.photo}
+                      src={member.photo} data-frame="" style={member.framing}
                       alt=""
                       fill
                       sizes="112px"

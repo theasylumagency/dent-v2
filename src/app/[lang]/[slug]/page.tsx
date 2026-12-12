@@ -1,3 +1,4 @@
+import {decodeSlug,slugsFor} from "@/lib/localized-slugs";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -45,7 +46,7 @@ export const dynamicParams = true;
 
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   if (!isLocale(params.lang)) return [];
-  const slugs = await getLandingPageSlugs();
+  const slugs = await getLandingPageSlugs(params.lang);
   return slugs.map((slug) => ({ slug }));
 }
 
@@ -70,9 +71,10 @@ export async function generateMetadata({
   const description =
     campaign.seo?.metaDescription?.trim() || campaign.hero?.subheadline?.trim() || "";
   const social =
-    landingMediaAsset(campaign.seo?.socialImage, "wide") ||
-    landingMediaAsset(campaign.hero?.desktopImage, "wide");
-  const path = campaignPath(lang, campaign.slug);
+    landingMediaAsset(campaign.seo?.socialImageLocal??campaign.seo?.socialImage, "wide") ||
+    landingMediaAsset(campaign.hero?.desktopImageLocal??campaign.hero?.desktopImage, "wide");
+  const paths=slugsFor(campaign);
+  const path = campaignPath(lang, paths[lang]);
 
   if (redirects) {
     return {
@@ -92,8 +94,8 @@ export async function generateMetadata({
     alternates: {
       canonical: path,
       languages: Object.fromEntries([
-        ...locales.map((locale) => [htmlLang[locale], campaignPath(locale, campaign.slug)]),
-        ["x-default", campaignPath("en", campaign.slug)],
+        ...locales.map((locale) => [htmlLang[locale], campaignPath(locale, paths[locale])]),
+        ["x-default", campaignPath("en", paths.en)],
       ]),
     },
     openGraph: {
@@ -129,6 +131,8 @@ export default async function LandingPageRoute({
   ]);
   if (!campaign || campaign.status === "draft") notFound();
 
+  const paths=slugsFor(campaign);
+  if(decodeSlug(slug)!==paths[locale])redirect(campaignPath(locale,paths[locale]));
   const copy = landingCopy(campaign, dict);
 
   if (campaign.status === "archived" && campaign.archivedBehavior === "redirect") {
@@ -138,7 +142,7 @@ export default async function LandingPageRoute({
     /* 307 is intentional: the destination is an editor-controlled campaign
        relationship and may be corrected later. A browser-cached 308 would
        make that correction ineffective for returning visitors. */
-    redirect(campaignPath(locale, target.slug));
+    redirect(campaignPath(locale, slugsFor(target)[locale]));
   }
 
   if (campaign.status === "archived" && campaign.archivedBehavior === "ended-page") {
@@ -178,7 +182,7 @@ export default async function LandingPageRoute({
       <LandingFooter
         clinic={clinic}
         lang={locale}
-        slug={campaign.slug}
+        slugs={paths}
         languageLabel={dict.nav.language}
         privacySettingsLabel={dict.footer.privacySettings}
         rightsLabel={dict.footer.rights}

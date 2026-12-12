@@ -1,3 +1,5 @@
+import {slugsFor,type Address,matchesEntry} from "./localized-slugs";
+import {frameStyles} from "./photo-frame";
 import type { Locale } from "@/i18n/config";
 import { cms, mediaAlt, mediaUrl, toBlocks } from "./cms";
 import { postCategories, type Post, type PostCategory } from "./news-shared";
@@ -26,12 +28,14 @@ export type { Block, Post, PostCategory } from "./news-shared";
 
 const FALLBACK_LOCALE: Locale = "ka";
 
-type PostDoc = {
+type PostDoc = Address & {
   slug: string;
   category: PostCategory;
   publishedAt: string;
   updatedAt?: string;
   cover?: unknown;
+  coverLocal?:unknown;
+  coverCrop?:unknown;
   title: string;
   excerpt: string;
   body?: unknown;
@@ -41,14 +45,15 @@ type PostDoc = {
 
 function toPost(doc: PostDoc, lang: Locale, kaTitle: string | undefined): Post {
   return {
-    slug: doc.slug,
+    slug: slugsFor(doc)[lang], sharedSlug:doc.slug,slugs:slugsFor(doc),slugHistory:doc.slugHistory,
+    framing:frameStyles(doc.coverCrop,{}),
     category: doc.category,
     /* Stored as a timestamp, rendered as a date. Trimming here keeps
        `<time dateTime>` valid and the sort stable. */
     publishedAt: String(doc.publishedAt).slice(0, 10),
-    cover: mediaUrl(doc.cover),
-    coverAlt: mediaAlt(doc.cover, doc.title),
-    href: `${route(lang, "news")}/${doc.slug}`,
+    cover: mediaUrl(doc.coverLocal ?? doc.cover),
+    coverAlt: mediaAlt(doc.coverLocal ?? doc.cover, doc.title),
+    href: `${route(lang, "news")}/${slugsFor(doc)[lang]}`,
     title: doc.title,
     excerpt: doc.excerpt,
     body: toBlocks(doc.body, lang),
@@ -70,7 +75,7 @@ async function findPosts(lang: Locale) {
       collection: "posts",
       locale: lang,
       depth: 1,
-      limit: 200,
+      pagination:false,
       sort: "-publishedAt",
       where: { _status: { equals: "published" } },
     }),
@@ -82,7 +87,7 @@ async function findPosts(lang: Locale) {
           collection: "posts",
           locale: FALLBACK_LOCALE,
           depth: 0,
-          limit: 200,
+          pagination:false,
           where: { _status: { equals: "published" } },
         }),
   ]);
@@ -102,12 +107,12 @@ export async function getPosts(lang: Locale): Promise<Post[]> {
 
 export async function getPost(slug: string, lang: Locale): Promise<Post | null> {
   const posts = await findPosts(lang);
-  return posts.find((post) => post.slug === slug) ?? null;
+  return posts.find((post) => matchesEntry(post,lang,slug)) ?? null;
 }
 
 /** Drives `generateStaticParams`. */
-export async function getPostSlugs(): Promise<string[]> {
-  return (await getPostIndex()).map((entry) => entry.slug);
+export async function getPostSlugs(lang:Locale): Promise<string[]> {
+  return (await getPostIndex()).map((entry) => entry.slugs[lang]);
 }
 
 /**
@@ -118,17 +123,17 @@ export async function getPostSlugs(): Promise<string[]> {
  * an article edited six months ago and one edited this morning claimed the
  * same date — and that date was "now", every crawl.
  */
-export async function getPostIndex(): Promise<{ slug: string; updatedAt: string }[]> {
+export async function getPostIndex(): Promise<{ slug: string; slugs: import("./localized-slugs").Slugs; updatedAt: string }[]> {
   const payload = await cms();
   const result = await payload.find({
     collection: "posts",
     locale: FALLBACK_LOCALE,
     depth: 0,
-    limit: 200,
+    pagination:false,
     where: { _status: { equals: "published" } },
   });
   return result.docs.map((doc) => ({
-    slug: String(doc.slug),
+    slug: String(doc.slug),slugs:slugsFor(doc),
     updatedAt: String(doc.updatedAt ?? doc.publishedAt),
   }));
 }

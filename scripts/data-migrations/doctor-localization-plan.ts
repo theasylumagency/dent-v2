@@ -3,7 +3,7 @@ import copy from "./doctor-translations.json";
 
 type Locale = "en" | "ru";
 const georgian = /\p{Script=Georgian}/u;
-const normalize = (value: string) => value.normalize("NFC").trim().replace(/\s*([-–—·])\s*/gu, "$1").replace(/\s+/gu, " ");
+const normalize = (value: string) => value.normalize("NFC").trim().replace(/ელაინერ/gu, "ალაინერ").replace(/\s*([-–—·])\s*/gu, "$1").replace(/\s+/gu, " ");
 const scalarFields = ["name", "role", "focus", "metaTitle", "metaDescription"] as const;
 const listFields = ["education", "training", "tags", "experience", "languages"] as const;
 type Rows = Doctor["training"];

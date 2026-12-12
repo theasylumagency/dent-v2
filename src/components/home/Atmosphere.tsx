@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getClinic } from "@/lib/clinic";
-import { media } from "@/lib/site";
+import {getWebsite} from "@/lib/website";
 import { ArrowUpRight, Clock, Pin } from "@/components/ui/icons";
 import Reveal from "@/components/ui/Reveal";
 
@@ -27,28 +27,25 @@ import Reveal from "@/components/ui/Reveal";
  * the evidence. The card straddles the band's lower edge on desktop, over
  * the planters rather than the sign; on a phone it sits under the picture
  * and overlaps it slightly.
- *
- * The slow drift is a CSS scroll-driven animation (`.visit-photo`), so it
- * costs no JavaScript and is simply absent in browsers without
- * `animation-timeline` or for anyone who asks for reduced motion.
  */
 export default async function Atmosphere({ dict, lang }: { dict: Dictionary; lang: Locale }) {
   const clinic = await getClinic(lang, dict.contact);
+  const {facade}=await getWebsite(lang);
   const place = dict.contact.page;
 
   return (
     <section
       aria-labelledby="visit-title"
-      className="relative isolate border-y border-ivory-400 bg-ivory-100 pb-10 lg:pb-24"
+      className="relative isolate border-y border-ivory-400 bg-ivory-100 pb-10 lg:pb-0"
     >
       <figure className="relative">
-        <div className="relative h-[62vw] max-h-[26rem] min-h-[15rem] overflow-hidden sm:h-[52vw] lg:h-[74svh] lg:max-h-[52rem] lg:min-h-[32rem]">
+        <div className="relative facade-box">
           <Image
-            src={media.exterior}
+            src={facade.src} data-slot="facade" data-frame="" style={facade.style}
             alt={place.exteriorAlt}
             fill
             sizes="100vw"
-            className="visit-photo object-cover object-[56%_58%] lg:object-[50%_48%]"
+            className="object-cover"
           />
           {/* A little weight at the foot of the picture, under the card's
               shadow — the street is the busiest part of the frame and the
@@ -70,7 +67,7 @@ export default async function Atmosphere({ dict, lang }: { dict: Dictionary; lan
         </figcaption>
       </figure>
 
-      <div className="shell relative z-10 -mt-12 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0">
+      <div className="shell relative z-10 -mt-12 lg:mt-[max(-30svh,-20rem)] lg:min-h-[calc(min(30svh,20rem)+8rem)]">
         <Reveal className="card max-w-[36rem] !rounded-[1.75rem] p-6 sm:p-8 lg:px-10 lg:py-9">
           <p className="eyebrow">{dict.mission.quoteTop}</p>
           <h2

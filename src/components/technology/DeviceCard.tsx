@@ -37,7 +37,7 @@ export default function DeviceCard({
         <Reveal className={`lg:col-span-5 ${flipped ? "lg:order-last" : ""}`}>
           <figure className="relative aspect-[4/3] overflow-hidden rounded-card border border-ivory-400 bg-ivory-50 shadow-soft">
             <Image
-              src={device.photo}
+              src={device.photo} data-frame="" style={device.framing}
               /* Alt text comes from the media library so an editor can write
                  it once per image. It falls back to model plus manufacturer,
                  which is also the product query someone would type. */

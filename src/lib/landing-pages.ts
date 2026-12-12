@@ -1,3 +1,4 @@
+import {decodeSlug,matchesSlug,slugsFor} from "./localized-slugs";
 import "server-only";
 
 import { cache } from "react";
@@ -12,7 +13,7 @@ export type LandingMediaAsset = {
   width: number;
   height: number;
   alt: string;
-  objectPosition: string;
+  focus:{x:number;y:number};
 };
 
 function isDocument<T extends { id: number }>(value: number | T | null | undefined): value is T {
@@ -22,6 +23,13 @@ function isDocument<T extends { id: number }>(value: number | T | null | undefin
 export const getLandingPage = cache(
   async (slug: string, locale: Locale): Promise<LandingPage | null> => {
     const payload = await cms();
+    const index = await payload.find({
+      collection:"landing-pages",locale,depth:0,pagination:false,overrideAccess:true,
+      select:{slug:true,slugKa:true,slugEn:true,slugRu:true,slugHistory:true}
+    });
+    const key=decodeSlug(slug);
+    const entry=index.docs.find(row=>matchesSlug(row,locale,key));
+    if(!entry)return null;
     const result = await payload.find({
       collection: "landing-pages",
       locale,
@@ -29,7 +37,7 @@ export const getLandingPage = cache(
       limit: 1,
       pagination: false,
       overrideAccess: true,
-      where: { slug: { equals: slug } },
+      where: { id: { equals: entry.id } },
     });
 
     return result.docs[0] ?? null;
@@ -37,7 +45,7 @@ export const getLandingPage = cache(
 );
 
 /** Current public routes to prerender. New slugs still render on demand. */
-export async function getLandingPageSlugs(): Promise<string[]> {
+export async function getLandingPageSlugs(lang:Locale): Promise<string[]> {
   const payload = await cms();
   const result = await payload.find({
     collection: "landing-pages",
@@ -46,16 +54,16 @@ export async function getLandingPageSlugs(): Promise<string[]> {
     limit: 1000,
     pagination: false,
     overrideAccess: true,
-    select: { slug: true },
+    select: { slug: true,slugKa:true,slugEn:true,slugRu:true },
     where: { status: { not_equals: "draft" } },
   });
 
-  return result.docs.map((doc) => doc.slug);
+  return result.docs.map((doc) => slugsFor(doc)[lang]);
 }
 
 /** Only active pages explicitly approved for organic discovery enter sitemap. */
 export async function getIndexableLandingPages(): Promise<
-  Pick<LandingPage, "slug" | "updatedAt">[]
+  Pick<LandingPage, "slug" | "slugKa"|"slugEn"|"slugRu"| "updatedAt">[]
 > {
   const payload = await cms();
   const result = await payload.find({
@@ -65,7 +73,7 @@ export async function getIndexableLandingPages(): Promise<
     limit: 1000,
     pagination: false,
     overrideAccess: true,
-    select: { slug: true, updatedAt: true },
+    select: { slug: true,slugKa:true,slugEn:true,slugRu:true, updatedAt: true },
     where: {
       and: [{ status: { equals: "active" } }, { indexable: { equals: true } }],
     },
@@ -116,6 +124,6 @@ export function landingMediaAsset(
     width,
     height,
     alt: media.alt,
-    objectPosition: `${focalX}% ${focalY}%`,
+    focus:{x:focalX,y:focalY},
   };
 }

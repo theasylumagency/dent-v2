@@ -15,6 +15,7 @@ import * as migration_20260919_085217_strategy_responses from './20260919_085217
 import * as migration_20261006_010656_users_clinic_admin_role from './20261006_010656_users_clinic_admin_role';
 import * as migration_20261006_010705_prosthetics_direction from './20261006_010705_prosthetics_direction';
 import * as migration_20261006_010800_prosthetics_services from './20261006_010800_prosthetics_services';
+import * as migration_20261006_010750_clinic_editor from './20261006_010750_clinic_editor';
 
 export const migrations = [
   {
@@ -98,8 +99,13 @@ export const migrations = [
     name: '20261006_010705_prosthetics_direction',
   },
   {
+    up: migration_20261006_010750_clinic_editor.up,
+    down: migration_20261006_010750_clinic_editor.down,
+    name: '20261006_010750_clinic_editor'
+  },
+  {
     up: migration_20261006_010800_prosthetics_services.up,
     down: migration_20261006_010800_prosthetics_services.down,
-    name: '20261006_010800_prosthetics_services'
+    name: '20261006_010800_prosthetics_services',
   },
 ];

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { route } from "@/lib/routes";
-import { media } from "@/lib/site";
+import {getWebsite} from "@/lib/website";
 import { getClinic } from "@/lib/clinic";
 import { getServiceCount } from "@/lib/services";
 import { buildStats } from "@/lib/stats";
@@ -56,15 +56,16 @@ export default async function Clinic({ dict, lang }: { dict: Dictionary; lang: L
      thirds, the reception detail one. `sizes` follows from that split
      rather than being one shared guess, since the two end up at very
      different widths on the same screen. */
+  const {interior}=await getWebsite(lang);
   const shots = [
     {
-      src: media.interior[0],
+      ...interior[0],
       alt: dict.mission.imageAlt,
       span: "lg:col-span-2",
       sizes: "(min-width: 1024px) 58vw, 78vw",
     },
     {
-      src: media.interior[1],
+      ...interior[1],
       alt: dict.mission.imageAlt2,
       span: "lg:col-span-1",
       sizes: "(min-width: 1024px) 29vw, 78vw",
@@ -124,9 +125,9 @@ export default async function Clinic({ dict, lang }: { dict: Dictionary; lang: L
             peeks past the right edge, which is the only affordance a
             hidden scrollbar leaves — and a 2fr/1fr grid from lg. */}
         <Reveal delay={100} className="no-scrollbar flex min-h-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto lg:grid lg:grid-cols-3 lg:grid-rows-1 lg:gap-6 lg:overflow-visible">
-          {shots.map((shot) => (
+          {shots.map((shot,index) => (
             <figure
-              key={shot.src}
+              key={index}
               /* Mobile width is derived from the band's height via the
                  aspect ratio rather than set as a percentage of the
                  screen. A fixed `w-[78%]` looked right at 220px of band
@@ -142,7 +143,7 @@ export default async function Clinic({ dict, lang }: { dict: Dictionary; lang: L
               className={`relative aspect-[4/3] w-auto min-w-[58%] shrink-0 snap-start overflow-hidden rounded-[1.5rem] bg-ivory-200 shadow-lift lg:aspect-auto lg:min-w-0 ${shot.span}`}
             >
               <Image
-                src={shot.src}
+                src={shot.src} data-slot={index?"interiorTwo":"interiorOne"} data-frame="" style={shot.style}
                 alt={shot.alt}
                 fill
                 sizes={shot.sizes}

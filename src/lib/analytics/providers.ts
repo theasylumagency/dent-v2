@@ -40,7 +40,9 @@ function initializeGA4(): void {
   window.dataLayer = window.dataLayer ?? [];
   window.gtag =
     window.gtag ??
-    function gtag(..._args: unknown[]) {
+    function gtag() {
+      // GA4 consumes the arguments object from the official queue protocol.
+      // eslint-disable-next-line prefer-rest-params
       window.dataLayer?.push(arguments);
     };
   window.gtag("js", new Date());

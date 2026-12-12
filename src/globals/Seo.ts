@@ -1,3 +1,4 @@
+import {seoCounter} from "@/collections/fields/seo-counter";
 import type { Field, GlobalConfig } from "payload";
 
 import { canManageContent, isClinicAdministrator } from "../access/roles";
@@ -34,30 +35,20 @@ const metaFields = (): Field[] => [
     {
         type: "row",
         fields: [
-            /* The caps are hard limits, not the recommendation. Google
-               truncates a long title or description for display; it does
-               not reject one, and the shipped Georgian copy already runs
-               past the advisory length in a couple of places. Encoding
-               the advice as a validation error would have meant either
-               rewriting the client's copy to satisfy a field or failing
-               the seed. The advice belongs in the description below,
-               where an editor reads it; `npm run check:i18n` reports
-               which strings are over. */
+
             {
                 name: "title",
                 type: "text",
                 label: t.title,
                 localized: true,
-                maxLength: 90,
-                admin: { description: t.titleHelp },
+                admin: { components:seoCounter(65), description: t.titleHelp },
             },
             {
                 name: "description",
                 type: "textarea",
                 label: t.description_,
                 localized: true,
-                maxLength: 320,
-                admin: { description: t.descriptionHelp },
+                admin: { components:seoCounter(175), description: t.descriptionHelp },
             },
         ],
     },

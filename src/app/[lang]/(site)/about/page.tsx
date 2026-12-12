@@ -1,3 +1,4 @@
+import {getWebsite} from "@/lib/website";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { getSeo } from "@/lib/seo";
 import { getClinic } from "@/lib/clinic";
 import { getServiceCount } from "@/lib/services";
 import { buildStats } from "@/lib/stats";
-import { media, site } from "@/lib/site";
+import { site } from "@/lib/site";
 import { ArrowUpRight } from "@/components/ui/icons";
 import Reveal from "@/components/ui/Reveal";
 import RichText from "@/components/ui/RichText";
@@ -64,6 +65,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
 
   const locale = lang as Locale;
   const dict = await getDictionary(locale);
+  const {about}=await getWebsite(locale);
   const t = dict.about;
   const [lead, profiles, clinic, serviceCount] = await Promise.all([
     getLeadDoctor(locale),
@@ -200,7 +202,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             <Reveal className="lg:col-span-5">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] shadow-lift">
                 <Image
-                  src={media.interior[0]}
+                  src={about.src} data-slot="aboutPhoto" data-frame="" style={about.style}
                   alt={dict.mission.imageAlt}
                   fill
                   sizes="(min-width: 1024px) 40vw, 90vw"
@@ -301,6 +303,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
           id={lead.slug}
           className="section relative scroll-mt-20 overflow-hidden border-b border-ivory-400 bg-ivory-200"
         >
+          {lead.slug !== lead.sharedSlug && <span id={lead.sharedSlug} className="scroll-mt-28" />}
           <TrackedView type="doctor" viewKey={`doctor:${lead.slug}`} />
           <div className="aura -left-40 top-0 h-[26rem] w-[26rem] opacity-25" aria-hidden="true" />
 
@@ -308,7 +311,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             <Reveal className="lg:col-span-5">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] shadow-lift">
                 <Image
-                  src={lead.photo}
+                  src={lead.photo} data-frame="" style={lead.framing}
                   alt={lead.photoAlt}
                   fill
                   sizes="(min-width: 1024px) 38vw, 90vw"

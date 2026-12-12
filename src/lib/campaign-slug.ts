@@ -28,6 +28,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "certificate",
   "news",
   "contact",
+  "cases",
 
   /* Framework, CMS and static asset folders. These never reach this route —
      the proxy matcher excludes them — but reserving them keeps the admin

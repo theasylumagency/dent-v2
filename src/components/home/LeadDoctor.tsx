@@ -31,7 +31,7 @@ export default async function LeadDoctor({ dict, lang }: { dict: Dictionary; lan
             />
             <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] shadow-lift">
               <Image
-                src={doctor.photo}
+                src={doctor.photo} data-frame="" style={doctor.framing}
                 alt={doctor.photoAlt}
                 fill
                 sizes="(min-width: 1024px) 38vw, 90vw"

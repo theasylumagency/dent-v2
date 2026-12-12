@@ -1,3 +1,4 @@
+import {photoOptions} from "./fields/photos";
 import type { CollectionConfig } from "payload";
 
 import { canManageContent, isClinicAdministrator } from "../access/roles";
@@ -116,6 +117,7 @@ export const Equipment: CollectionConfig = {
             label: t.photo,
             relationTo: "media",
         },
+        photoOptions("photo", "device", "ფოტოს ენა და კადრირება"),
         {
             name: "services",
             type: "relationship",

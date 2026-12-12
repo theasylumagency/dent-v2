@@ -1,3 +1,6 @@
+import {PathProvider} from "@/components/nav/LanguageSwitcher";
+import {getPostIndex} from "@/lib/news";
+import type { Slugs } from "@/lib/localized-slugs";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -70,13 +73,20 @@ export default async function SiteLayout({
   if (!isLocale(lang)) notFound();
   const locale = lang as Locale;
   const dict = await getDictionary(locale);
-  const [categories, team, clinic, meta] = await Promise.all([
+  const [categories, team, clinic, meta,posts] = await Promise.all([
     getServiceCategories(dict.services.categories, locale),
     getDoctors(locale),
     getClinic(locale, dict.contact),
-    getSeo("home", locale, { title: dict.meta.title, description: dict.meta.description }),
+    getSeo("home", locale, { title: dict.meta.title, description: dict.meta.description }),getPostIndex(),
   ]);
 
+  const paths:Record<string,Slugs>={};
+  function register(base:string,slugs:Slugs){
+    if(new Set(Object.values(slugs)).size===1)return;
+    paths["/"+locale+base+slugs[locale]]={ka:"/ka"+base+slugs.ka,en:"/en"+base+slugs.en,ru:"/ru"+base+slugs.ru};
+  }
+  for(const item of team)if(item.published)register("/about/",item.slugs);
+  for(const post of posts)register("/news/",post.slugs);
   const bookingCopy = {
     ...dict.booking,
     loading: dict.common.loading,
@@ -169,12 +179,12 @@ export default async function SiteLayout({
   };
 
   return (
-    <BookingProvider copy={bookingCopy} options={bookingOptions}>
+    <PathProvider value={paths}><BookingProvider copy={bookingCopy} options={bookingOptions}>
       <SiteHeader dict={dict} lang={locale} megaColumns={categories} clinic={clinic} />
       <main id="main">{children}</main>
       <SiteFooter dict={dict} lang={locale} categories={categories} clinic={clinic} />
       <MobileActionBar dict={dict} lang={locale} clinic={clinic} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-    </BookingProvider>
+    </BookingProvider></PathProvider>
   );
 }
