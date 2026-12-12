@@ -118,8 +118,8 @@ function HeroCopy({
         </Rise>
       ) : null}
 
-      <Rise delay={hero.eyebrow ? 90 : 0}>
-        <h1 className="mt-6 max-w-4xl font-display text-[clamp(1.55rem,7vw,6.5rem)] [overflow-wrap:anywhere] text-balance leading-[1.15] tracking-[-0.025em] text-ink-900">
+      <Rise delay={hero.eyebrow ? 90 : 0} className="@container max-w-4xl">
+        <h1 className="lp-headline mt-6 font-display text-balance text-ink-900">
           {hero.headline}
         </h1>
       </Rise>
@@ -159,7 +159,7 @@ export default function LandingHero({
         <HeroPicture desktop={desktop} mobile={mobile} sizes="100vw" desktopCrop={hero.desktopImageCrop} mobileCrop={hero.mobileImageCrop} />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,18,29,0.86)_0%,rgba(4,18,29,0.54)_55%,rgba(4,18,29,0.2)_100%)]" aria-hidden="true" />
         <div className="shell relative flex min-h-[min(780px,calc(100dvh-5rem))] items-end py-20 sm:items-center sm:py-24">
-          <div className="min-w-0 max-w-full sm:max-w-3xl [&_h1]:text-ivory-50 [&_p:not(.eyebrow)]:text-ivory-200">
+          <div className="w-full min-w-0 sm:max-w-3xl [&_h1]:text-ivory-50 [&_p:not(.eyebrow)]:text-ivory-200">
             <HeroCopy campaign={campaign} copy={copy} dark />
           </div>
         </div>

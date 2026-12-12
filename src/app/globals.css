@@ -949,6 +949,17 @@
    ==================================================================== */
 @layer components {
 
+  /* The headline can sit in a half-width column or a capped editorial
+     block. Scale with that block even on an ultrawide display. */
+  .lp-headline {
+    font-size: clamp(1.5rem, 7vw, 4.5rem);
+    font-size: clamp(1.5rem, 8cqi, 4.5rem);
+    line-height: 1.18;
+    word-break: normal;
+    overflow-wrap: break-word;
+    hyphens: none;
+  }
+
   @keyframes lp-rise {
     from {
       opacity: 0;
